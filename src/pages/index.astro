@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const palette = [
+  { name: 'void', hex: '#000000' },
+  { name: 'obsidian-900', hex: '#07070A' },
+  { name: 'obsidian-800', hex: '#111116' },
+  { name: 'charcoal', hex: '#26262C' },
+  { name: 'ash', hex: '#A1A1AA' },
+  { name: 'paper', hex: '#FFFFFF' },
+  { name: 'ice · TabCrate', hex: '#82B4FF' },
+];
+---
+
+<BaseLayout
+  title="LalipopLabs — Foundation Sheet (Phase 01)"
+  description="Phase 1 foundation sheet: typography, obsidian tokens and the 2-tier SVG mark system."
+  page="foundation"
+>
+  <main class="relative z-10 mx-auto max-w-[1280px] px-6 pb-24 pt-8 md:px-10">
+    <!-- Top bar -->
+    <header class="flex items-center justify-between border-b border-white/[0.07] pb-6">
+      <div class="flex items-center gap-3">
+        <img src="/logo.svg" alt="LalipopLabs mark" width="22" height="22" class="h-7 w-auto" />
+        <span class="font-display text-[15px] font-semibold uppercase tracking-[0.24em]">LalipopLabs</span>
+      </div>
+      <p class="hud">Foundation sheet // Phase 01</p>
+    </header>
+
+    <!-- Hero type specimen -->
+    <section class="pb-16 pt-16 md:pb-24 md:pt-24">
+      <p class="hud mb-8">// Independent software studio</p>
+      <h1 class="font-display text-[clamp(3.4rem,11.5vw,10rem)] font-bold uppercase leading-[0.88] tracking-[-0.03em]">
+        <span class="block">Sugarcoat</span>
+        <span class="text-chrome block opacity-80">Nothing.</span>
+      </h1>
+      <p class="mt-8 max-w-[46ch] text-[17px] leading-relaxed text-ash">
+        Independent software studio by celeste. This page is the Phase&nbsp;01 foundation
+        sheet and will be replaced by the five-beat homepage in Phase&nbsp;02.
+      </p>
+    </section>
+
+    <!-- Logo system -->
+    <section class="border-t border-white/[0.07] py-14">
+      <div class="mb-8 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 class="font-display text-3xl font-semibold tracking-[-0.02em]">Mark system</h2>
+        <p class="hud">Tier 1 // Tier 2 // Wireframe</p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="flex flex-col justify-between rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
+          <div class="flex items-end gap-8">
+            <img src="/logo.svg" alt="Primary mark, 240px" class="h-[240px] w-auto" />
+            <div class="flex flex-col items-start gap-5 pb-2">
+              <img src="/logo.svg" alt="Primary mark, 88px" class="h-[88px] w-auto" />
+              <img src="/logo.svg" alt="Primary mark, 32px" class="h-8 w-auto" />
+            </div>
+          </div>
+          <p class="hud mt-10">logo.svg · #FFFFFF · transparent · 1024 viewBox</p>
+        </div>
+        <div class="flex flex-col justify-between rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
+          <div class="flex items-center justify-center py-6">
+            <img src="/logo-wireframe.svg" alt="Wireframe schematic" class="h-[250px] w-auto" />
+          </div>
+          <p class="hud mt-10">logo-wireframe.svg · #outer #inner #ribs #stem</p>
+        </div>
+        <div class="flex flex-col justify-between rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
+          <div class="flex items-center justify-center gap-8 py-6">
+            <figure class="flex flex-col items-center gap-3">
+              <img src="/favicon.svg" alt="Micro favicon" class="h-16 w-16 rounded-2xl" />
+              <img src="/favicon.svg" alt="Micro favicon 16px" class="h-4 w-4" />
+              <figcaption class="hud">micro</figcaption>
+            </figure>
+            <figure class="flex flex-col items-center gap-3">
+              <img src="/favicon-full.svg" alt="Full detail favicon" class="h-16 w-16 rounded-2xl" />
+              <img src="/favicon-full.svg" alt="Full detail favicon 16px" class="h-4 w-4" />
+              <figcaption class="hud">full</figcaption>
+            </figure>
+          </div>
+          <p class="hud mt-10">favicon.svg / favicon-full.svg · 64 viewBox · tile adaptive</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Typography -->
+    <section class="border-t border-white/[0.07] py-14">
+      <div class="mb-8 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 class="font-display text-3xl font-semibold tracking-[-0.02em]">Typography</h2>
+        <p class="hud">Self-hosted woff2 // zero system fallback</p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
+          <p class="hud mb-5">Display // Clash Display 600 / 700</p>
+          <p class="font-display text-[2.6rem] font-bold leading-[0.95] tracking-[-0.03em]">Built to feel native.</p>
+          <p class="mt-5 text-sm text-ash">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz 0123456789</p>
+        </div>
+        <div class="rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
+          <p class="hud mb-5">Body // Satoshi 400 / 500 / 700</p>
+          <p class="text-[1.55rem] leading-snug text-paper">
+            Small, fast tools that work offline first, ask for nothing, and stay out of your way.
+          </p>
+          <p class="mt-5 text-[15px] leading-relaxed text-ash">
+            Regular 400 for body copy. <span class="font-medium text-paper">Medium 500 for UI labels</span> and controls.
+            <span class="font-bold text-paper"> Bold 700 for emphasis.</span>
+          </p>
+        </div>
+        <div class="rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
+          <p class="hud mb-5">Technical // Geist Mono</p>
+          <div class="space-y-2 font-mono text-[13px] uppercase tracking-[0.08em] text-ash">
+            <p class="text-paper">SYS // ONLINE · EST. 2026</p>
+            <p>X: 0412 // Y: 0288</p>
+            <p>00% // SCROLL</p>
+            <p>v1.2.0 · MANIFEST V3</p>
+            <p>hello@lalipoplabs.me</p>
+          </div>
+          <p class="hud mt-6">0123456789 // [ ] { } &lt; &gt; / \ _</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Palette -->
+    <section class="border-t border-white/[0.07] pt-14">
+      <div class="mb-8 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 class="font-display text-3xl font-semibold tracking-[-0.02em]">Palette</h2>
+        <p class="hud">Obsidian parent // product accent owns its color</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {palette.map((c) => (
+          <div class="overflow-hidden rounded-2xl border border-white/[0.07] bg-obsidian-900">
+            <div class="h-20" style={`background:${c.hex};border-bottom:1px solid rgba(255,255,255,.07)`}></div>
+            <div class="px-4 py-3">
+              <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-paper">{c.name}</p>
+              <p class="mt-1 font-mono text-[11px] text-dim">{c.hex}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <footer class="mt-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-6">
+      <p class="text-[13px] text-dim">by celeste · © 2026 LalipopLabs. All rights reserved.</p>
+      <p class="hud">Phase 01 // foundation sheet</p>
+    </footer>
+  </main>
+</BaseLayout>

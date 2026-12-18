@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" role="img" aria-label="LalipopLabs">
+  <g transform="translate(0 -9.75)" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M501 484 L523 484 L512 916 Z" fill="#FFFFFF" stroke="none"/>
+    <path d="M512 134 L642 187 L686 307 L642 427 L512 490 L382 427 L338 307 L382 187 Z" stroke-width="13"/>
+    <path d="M382 187 L382 427 M642 187 L642 427 M382 187 L642 187 M382 299.5 L642 299.5" stroke-width="14"/>
+    <path d="M512 134 L382 299.5 L512 490 L642 299.5 Z M512 134 L512 490" stroke-width="14"/>
+  </g>
+</svg>

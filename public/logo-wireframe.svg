@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" aria-hidden="true">
+  <g transform="translate(0 -9.75)" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path id="outer" stroke-width="13" d="M512 134 L642 187 L686 307 L642 427 L512 490 L382 427 L338 307 L382 187 Z"/>
+    <path id="inner" stroke-width="14" d="M382 187 L382 427 M642 187 L642 427 M382 187 L642 187 M382 299.5 L642 299.5"/>
+    <path id="ribs" stroke-width="14" d="M512 134 L382 299.5 L512 490 L642 299.5 Z M512 134 L512 490"/>
+    <path id="stem" stroke-width="10" d="M505 486 L512 911 L519 486"/>
+  </g>
+</svg>
