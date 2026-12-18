@@ -1,0 +1,57 @@
+---
+interface Props {
+  variant?: 'primary' | 'secondary';
+  href?: string;
+  type?: 'button' | 'submit';
+  magnetic?: boolean;
+  copyValue?: string;
+  copyLabel?: string;
+  external?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  href,
+  type = 'button',
+  magnetic = variant === 'primary',
+  copyValue,
+  copyLabel,
+  external = false,
+  class: className = '',
+} = Astro.props;
+
+const baseClass =
+  'inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-[14px] font-medium tracking-[-0.01em] transition-[background-color,border-color,color,box-shadow] duration-200 will-change-transform';
+
+const variantClass =
+  variant === 'primary'
+    ? 'bg-paper text-void hover:bg-mist hover:shadow-[0_0_24px_rgba(130,180,255,0.22)]'
+    : 'border border-white/[0.14] bg-white/[0.02] text-paper hover:border-white/[0.28] hover:bg-white/[0.06]';
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      data-magnetic={magnetic ? '' : undefined}
+      data-copy={copyValue}
+      data-copy-label={copyLabel}
+      class:list={[baseClass, variantClass, className]}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button
+      type={type}
+      data-magnetic={magnetic ? '' : undefined}
+      data-copy={copyValue}
+      data-copy-label={copyLabel}
+      class:list={[baseClass, variantClass, className]}
+    >
+      <slot />
+    </button>
+  )
+}

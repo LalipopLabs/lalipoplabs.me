@@ -1,0 +1,20 @@
+---
+import wireframeSvgRaw from '../assets/logo-wireframe.svg?raw';
+
+interface Props {
+  id?: string;
+  class?: string;
+  label?: string;
+}
+
+const { id, class: className = '', label } = Astro.props;
+
+const svgMarkup = wireframeSvgRaw
+  .replace('stroke="#FFFFFF"', 'stroke="currentColor"')
+  .replace(
+    '<svg ',
+    `<svg ${id ? `id="${id}" ` : ''}${label ? `role="img" aria-label="${label}" ` : ''}class="${className}" `,
+  );
+---
+
+<Fragment set:html={svgMarkup} />

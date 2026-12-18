@@ -1,4 +1,7 @@
 ---
+import Hud from '../components/Hud.astro';
+import Nav from '../components/Nav.astro';
+import Toast from '../components/Toast.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -40,9 +43,25 @@ const canonical = new URL(Astro.url.pathname, site).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion-ready');
+        window.setTimeout(function () {
+          document.documentElement.classList.remove('motion-ready');
+        }, 1800);
+      }
+    </script>
   </head>
   <body data-page={page} class="bg-void font-body text-paper antialiased">
+    <a href="#main-content" class="skip-link">Skip to content</a>
     <div class="canvas-texture" aria-hidden="true"></div>
+    <Nav />
+    <Hud />
     <slot />
+    <Toast />
+    <script>
+      import '../lib/app';
+    </script>
   </body>
 </html>

@@ -224,6 +224,100 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Nav dropdown, mobile drawer, toast, HUD & WebGL fallback states
+--------------------------------------------------------------------------- */
+
+.nav-dropdown-menu,
+.nav-mobile-drawer {
+  opacity: 0;
+  transform: translateY(-4px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.2s;
+}
+
+[data-nav-dropdown][data-open="true"] .nav-dropdown-menu,
+.nav-mobile-drawer[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+[data-nav-dropdown][data-open="true"] [data-nav-chevron] {
+  transform: rotate(180deg);
+}
+
+.toast-pill {
+  opacity: 0;
+  transform: translateY(8px);
+  visibility: hidden;
+  transition:
+    opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.2s;
+}
+
+.toast-pill[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition:
+    opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+/* Hide cursor telemetry on coarse/touch pointers */
+@media (hover: none), (pointer: coarse) {
+  [data-hud-coords] {
+    display: none !important;
+  }
+}
+
+/* Static wireframe fallback fades cleanly only after WebGL canvas is ready */
+.lollipop-fallback {
+  opacity: 1;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#lollipop-mount[data-webgl="ready"] .lollipop-fallback {
+  opacity: 0;
+}
+
+/* Prevent pre-SplitText FOUC only when motion is enabled */
+.motion-ready [data-hero-eyebrow],
+.motion-ready [data-hero-title],
+.motion-ready [data-hero-fade] {
+  opacity: 0;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -64px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 13px;
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* ---------------------------------------------------------------------------
    Native MPA page transitions (progressive enhancement; no SPA router)
 --------------------------------------------------------------------------- */
 

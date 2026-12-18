@@ -1,144 +1,103 @@
 ---
+import CtaButton from '../components/CtaButton.astro';
+import LollipopMount from '../components/LollipopMount.astro';
+import { HERO, SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const palette = [
-  { name: 'void', hex: '#000000' },
-  { name: 'obsidian-900', hex: '#07070A' },
-  { name: 'obsidian-800', hex: '#111116' },
-  { name: 'charcoal', hex: '#26262C' },
-  { name: 'ash', hex: '#A1A1AA' },
-  { name: 'paper', hex: '#FFFFFF' },
-  { name: 'ice · TabCrate', hex: '#82B4FF' },
-];
 ---
 
 <BaseLayout
-  title="LalipopLabs — Foundation Sheet (Phase 01)"
-  description="Phase 1 foundation sheet: typography, obsidian tokens and the 2-tier SVG mark system."
-  page="foundation"
+  title={`${SITE.name} — Sugarcoat Nothing.`}
+  description="Independent software studio by celeste. Small, fast tools built offline-first and engineered to feel native."
+  page="home"
 >
-  <main class="relative z-10 mx-auto max-w-[1280px] px-6 pb-24 pt-8 md:px-10">
-    <!-- Top bar -->
-    <header class="flex items-center justify-between border-b border-white/[0.07] pb-6">
-      <div class="flex items-center gap-3">
-        <img src="/logo.svg" alt="LalipopLabs mark" width="22" height="22" class="h-7 w-auto" />
-        <span class="font-display text-[15px] font-semibold uppercase tracking-[0.24em]">LalipopLabs</span>
-      </div>
-      <p class="hud">Foundation sheet // Phase 01</p>
-    </header>
+  <LollipopMount />
 
-    <!-- Hero type specimen -->
-    <section class="pb-16 pt-16 md:pb-24 md:pt-24">
-      <p class="hud mb-8">// Independent software studio</p>
-      <h1 class="font-display text-[clamp(3.4rem,11.5vw,10rem)] font-bold uppercase leading-[0.88] tracking-[-0.03em]">
-        <span class="block">Sugarcoat</span>
-        <span class="text-chrome block opacity-80">Nothing.</span>
-      </h1>
-      <p class="mt-8 max-w-[46ch] text-[17px] leading-relaxed text-ash">
-        Independent software studio by celeste. This page is the Phase&nbsp;01 foundation
-        sheet and will be replaced by the five-beat homepage in Phase&nbsp;02.
-      </p>
-    </section>
+  <main id="main-content" class="relative z-10 mx-auto max-w-[1280px] px-6 min-[900px]:px-10">
+    <!-- Beat 00: Hero -->
+    <section
+      id="hero"
+      class="flex min-h-[100svh] flex-col justify-end pb-16 pt-[330px] min-[900px]:justify-center min-[900px]:pb-20 min-[900px]:pt-28"
+    >
+      <div class="w-full min-[900px]:max-w-[740px]">
+        <p
+          data-hero-eyebrow
+          data-scramble-text={HERO.eyebrow}
+          class="hud mb-6 text-ash"
+        >
+          {HERO.eyebrow}
+        </p>
 
-    <!-- Logo system -->
-    <section class="border-t border-white/[0.07] py-14">
-      <div class="mb-8 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 class="font-display text-3xl font-semibold tracking-[-0.02em]">Mark system</h2>
-        <p class="hud">Tier 1 // Tier 2 // Wireframe</p>
-      </div>
-      <div class="grid gap-4 md:grid-cols-3">
-        <div class="flex flex-col justify-between rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
-          <div class="flex items-end gap-8">
-            <img src="/logo.svg" alt="Primary mark, 240px" class="h-[240px] w-auto" />
-            <div class="flex flex-col items-start gap-5 pb-2">
-              <img src="/logo.svg" alt="Primary mark, 88px" class="h-[88px] w-auto" />
-              <img src="/logo.svg" alt="Primary mark, 32px" class="h-8 w-auto" />
-            </div>
-          </div>
-          <p class="hud mt-10">logo.svg · #FFFFFF · transparent · 1024 viewBox</p>
+        <h1
+          data-hero-title
+          class="font-display text-[clamp(2.8rem,6.7vw,6.45rem)] font-bold uppercase leading-[0.88] tracking-[-0.03em]"
+        >
+          <span class="block text-paper">{HERO.line1}</span>
+          <span class="text-chrome block opacity-80">{HERO.line2}</span>
+        </h1>
+
+        <p
+          data-hero-fade
+          class="mt-7 max-w-[44ch] text-[16px] leading-[1.6] text-ash min-[900px]:text-[18px]"
+        >
+          {HERO.sub}
+        </p>
+
+        <div data-hero-fade class="mt-9 flex flex-wrap items-center gap-3.5">
+          <CtaButton variant="primary" href={HERO.primaryCta.href}>
+            <span>{HERO.primaryCta.label}</span>
+            <span aria-hidden="true">→</span>
+          </CtaButton>
+          <CtaButton variant="secondary" href={HERO.secondaryCta.href}>
+            {HERO.secondaryCta.label}
+          </CtaButton>
         </div>
-        <div class="flex flex-col justify-between rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
-          <div class="flex items-center justify-center py-6">
-            <img src="/logo-wireframe.svg" alt="Wireframe schematic" class="h-[250px] w-auto" />
-          </div>
-          <p class="hud mt-10">logo-wireframe.svg · #outer #inner #ribs #stem</p>
-        </div>
-        <div class="flex flex-col justify-between rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
-          <div class="flex items-center justify-center gap-8 py-6">
-            <figure class="flex flex-col items-center gap-3">
-              <img src="/favicon.svg" alt="Micro favicon" class="h-16 w-16 rounded-2xl" />
-              <img src="/favicon.svg" alt="Micro favicon 16px" class="h-4 w-4" />
-              <figcaption class="hud">micro</figcaption>
-            </figure>
-            <figure class="flex flex-col items-center gap-3">
-              <img src="/favicon-full.svg" alt="Full detail favicon" class="h-16 w-16 rounded-2xl" />
-              <img src="/favicon-full.svg" alt="Full detail favicon 16px" class="h-4 w-4" />
-              <figcaption class="hud">full</figcaption>
-            </figure>
-          </div>
-          <p class="hud mt-10">favicon.svg / favicon-full.svg · 64 viewBox · tile adaptive</p>
+
+        <div data-hero-fade class="mt-12 flex items-center gap-3 min-[900px]:mt-16">
+          <span class="h-px w-8 bg-white/25" aria-hidden="true"></span>
+          <span class="hud text-dim">{HERO.scrollCue}</span>
         </div>
       </div>
     </section>
 
-    <!-- Typography -->
-    <section class="border-t border-white/[0.07] py-14">
-      <div class="mb-8 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 class="font-display text-3xl font-semibold tracking-[-0.02em]">Typography</h2>
-        <p class="hud">Self-hosted woff2 // zero system fallback</p>
-      </div>
-      <div class="grid gap-4 md:grid-cols-3">
-        <div class="rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
-          <p class="hud mb-5">Display // Clash Display 600 / 700</p>
-          <p class="font-display text-[2.6rem] font-bold leading-[0.95] tracking-[-0.03em]">Built to feel native.</p>
-          <p class="mt-5 text-sm text-ash">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz 0123456789</p>
-        </div>
-        <div class="rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
-          <p class="hud mb-5">Body // Satoshi 400 / 500 / 700</p>
-          <p class="text-[1.55rem] leading-snug text-paper">
-            Small, fast tools that work offline first, ask for nothing, and stay out of your way.
+    <!-- Beat 01: Lightweight Scroll-Test Placeholder (Phase 2 verification only) -->
+    <section
+      id="tabcrate"
+      aria-label="TabCrate stage placeholder"
+      class="min-h-[140vh] scroll-mt-24 border-t border-white/[0.07] py-24 min-[900px]:py-32"
+    >
+      <div class="min-[900px]:ml-auto min-[900px]:w-[52%]">
+        <div class="spotlight rounded-[28px] border border-white/[0.07] bg-obsidian-900/80 p-7 min-[900px]:p-9">
+          <div class="flex items-center justify-between gap-3">
+            <span
+              data-beat-scramble
+              data-scramble-text="01 // BEAT 01 · TABCRATE STAGE"
+              class="hud text-ice"
+            >
+              01 // BEAT 01 · TABCRATE STAGE
+            </span>
+            <span class="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-full border border-ice/25 bg-ice/[0.08] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ice">
+              <span class="h-1.5 w-1.5 rounded-full bg-ice" aria-hidden="true"></span>
+              ACCENT #82B4FF
+            </span>
+          </div>
+
+          <h2 class="mt-6 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[0.96] tracking-[-0.02em] text-paper">
+            Beat 01 scroll-test placeholder.
+          </h2>
+
+          <p class="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-ash">
+            Phase 2 verification anchor for the Beat 00→01 lollipop glide, #82B4FF ice accent shift,
+            Lenis smooth scroll, and crystal opacity fade.
           </p>
-          <p class="mt-5 text-[15px] leading-relaxed text-ash">
-            Regular 400 for body copy. <span class="font-medium text-paper">Medium 500 for UI labels</span> and controls.
-            <span class="font-bold text-paper"> Bold 700 for emphasis.</span>
-          </p>
-        </div>
-        <div class="rounded-[28px] border border-white/[0.07] bg-obsidian-900 p-7">
-          <p class="hud mb-5">Technical // Geist Mono</p>
-          <div class="space-y-2 font-mono text-[13px] uppercase tracking-[0.08em] text-ash">
-            <p class="text-paper">SYS // ONLINE · EST. 2026</p>
-            <p>X: 0412 // Y: 0288</p>
-            <p>00% // SCROLL</p>
-            <p>v1.2.0 · MANIFEST V3</p>
-            <p>hello@lalipoplabs.me</p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <CtaButton variant="secondary" href="#top">
+              <span>Back to top</span>
+              <span aria-hidden="true">↑</span>
+            </CtaButton>
           </div>
-          <p class="hud mt-6">0123456789 // [ ] { } &lt; &gt; / \ _</p>
         </div>
       </div>
     </section>
-
-    <!-- Palette -->
-    <section class="border-t border-white/[0.07] pt-14">
-      <div class="mb-8 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 class="font-display text-3xl font-semibold tracking-[-0.02em]">Palette</h2>
-        <p class="hud">Obsidian parent // product accent owns its color</p>
-      </div>
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-        {palette.map((c) => (
-          <div class="overflow-hidden rounded-2xl border border-white/[0.07] bg-obsidian-900">
-            <div class="h-20" style={`background:${c.hex};border-bottom:1px solid rgba(255,255,255,.07)`}></div>
-            <div class="px-4 py-3">
-              <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-paper">{c.name}</p>
-              <p class="mt-1 font-mono text-[11px] text-dim">{c.hex}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <footer class="mt-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-6">
-      <p class="text-[13px] text-dim">by celeste · © 2026 LalipopLabs. All rights reserved.</p>
-      <p class="hud">Phase 01 // foundation sheet</p>
-    </footer>
   </main>
 </BaseLayout>

@@ -1,0 +1,101 @@
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { lollipopState } from '../lib/lollipopState';
+
+interface ScanlineShellProps {
+  geometry: THREE.BufferGeometry;
+}
+
+const VERTEX_SHADER = /* glsl */ `
+  varying vec3 vNormalView;
+  varying vec3 vViewPos;
+  varying vec3 vLocalPos;
+
+  void main() {
+    vLocalPos = position;
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vViewPos = -mvPos.xyz;
+    vNormalView = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const FRAGMENT_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uOpacity;
+  uniform float uAccentMix;
+  uniform float uScanProgress;
+
+  varying vec3 vNormalView;
+  varying vec3 vViewPos;
+  varying vec3 vLocalPos;
+
+  void main() {
+    vec3 normal = normalize(vNormalView);
+    vec3 viewDir = normalize(vViewPos);
+    float fresnel = pow(1.0 - abs(dot(normal, viewDir)), 2.6);
+
+    float lines = 0.5 + 0.5 * sin(vLocalPos.y * 54.0 - uTime * 1.4);
+    float scanLine = smoothstep(0.55, 0.98, lines);
+
+    float bandCenter = mix(-1.75, 1.75, fract(uScanProgress));
+    float band = exp(-pow((vLocalPos.y - bandCenter) * 4.2, 2.0));
+
+    vec3 neutral = vec3(0.86, 0.92, 1.0);
+    vec3 ice = vec3(0.51, 0.706, 1.0);
+    vec3 tint = mix(neutral, ice, uAccentMix);
+
+    float alpha = (fresnel * (0.48 + 0.52 * scanLine) + band * (0.28 + 0.45 * fresnel)) * uOpacity;
+    if (alpha < 0.004) discard;
+
+    gl_FragColor = vec4(tint, clamp(alpha, 0.0, 0.95));
+  }
+`;
+
+export function ScanlineShell({ geometry }: ScanlineShellProps) {
+  const elapsedRef = useRef(0);
+
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: VERTEX_SHADER,
+        fragmentShader: FRAGMENT_SHADER,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 0.2 },
+          uAccentMix: { value: 0 },
+          uScanProgress: { value: 0.25 },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.FrontSide,
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
+
+  useFrame((_, rawDelta) => {
+    elapsedRef.current += Math.min(rawDelta, 0.05);
+    material.uniforms.uTime.value = elapsedRef.current;
+    material.uniforms.uOpacity.value =
+      lollipopState.scanlineOpacity * lollipopState.introOpacity;
+    material.uniforms.uAccentMix.value = lollipopState.accentMix;
+    material.uniforms.uScanProgress.value = lollipopState.scanlineProgress;
+  });
+
+  return (
+    <mesh
+      geometry={geometry}
+      material={material}
+      scale={[1.008, 1.008, 1.008]}
+      renderOrder={3}
+    />
+  );
+}
