@@ -1,7 +1,8 @@
-import { lockScroll, unlockScroll } from './lenis';
+import { getLenis, lockScroll, unlockScroll } from './lenis';
 import { isFinePointer } from './motion';
 
 export function initNav(): () => void {
+  const header = document.querySelector<HTMLElement>('[data-nav-header]');
   const dropdown = document.querySelector<HTMLElement>('[data-nav-dropdown]');
   const trigger = document.querySelector<HTMLButtonElement>('[data-nav-dropdown-trigger]');
   const menu = document.querySelector<HTMLElement>('[data-nav-dropdown-menu]');
@@ -11,6 +12,45 @@ export function initNav(): () => void {
   const drawerClose = document.querySelector<HTMLButtonElement>('[data-nav-drawer-close]');
 
   const cleanups: Array<() => void> = [];
+  let dropdownOpen = false;
+  let drawerOpen = false;
+
+  const setHeaderHidden = (hidden: boolean) => {
+    if (!header) return;
+    const next = hidden ? 'true' : 'false';
+    if (header.dataset.hidden !== next) {
+      header.dataset.hidden = next;
+    }
+  };
+
+  if (header) {
+    let lastY = window.scrollY;
+    const handleScroll = (currentY = window.scrollY) => {
+      if (currentY < 80 || dropdownOpen || drawerOpen) {
+        setHeaderHidden(false);
+        lastY = currentY;
+        return;
+      }
+      const delta = currentY - lastY;
+      if (Math.abs(delta) < 8) return;
+      setHeaderHidden(delta > 0);
+      lastY = currentY;
+    };
+
+    const lenis = getLenis();
+    const onLenisScroll = ({ scroll }: { scroll: number }) => handleScroll(scroll);
+    const onWindowScroll = () => handleScroll(window.scrollY);
+
+    lenis?.on('scroll', onLenisScroll);
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    handleScroll(window.scrollY);
+
+    cleanups.push(() => {
+      lenis?.off('scroll', onLenisScroll);
+      window.removeEventListener('scroll', onWindowScroll);
+      setHeaderHidden(false);
+    });
+  }
 
   // -------------------------------------------------------------------------
   // Desktop Products Dropdown
@@ -34,6 +74,8 @@ export function initNav(): () => void {
       clearCloseTimer();
       if (isOpen === next) return;
       isOpen = next;
+      dropdownOpen = next;
+      if (next) setHeaderHidden(false);
       dropdown.dataset.open = next ? 'true' : 'false';
       trigger.setAttribute('aria-expanded', next ? 'true' : 'false');
       menu.setAttribute('aria-hidden', next ? 'false' : 'true');
@@ -156,8 +198,6 @@ export function initNav(): () => void {
   // Mobile Slide-Down Glass Drawer (<900px)
   // -------------------------------------------------------------------------
   if (mobileToggle && drawer) {
-    let drawerOpen = false;
-
     const getDrawerFocusables = () =>
       Array.from(
         drawer.querySelectorAll<HTMLElement>(
@@ -168,6 +208,7 @@ export function initNav(): () => void {
     const setDrawerOpen = (next: boolean, restoreFocus = false) => {
       if (drawerOpen === next) return;
       drawerOpen = next;
+      if (next) setHeaderHidden(false);
       drawer.dataset.open = next ? 'true' : 'false';
       drawer.setAttribute('aria-hidden', next ? 'false' : 'true');
       mobileToggle.setAttribute('aria-expanded', next ? 'true' : 'false');

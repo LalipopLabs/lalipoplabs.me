@@ -101,7 +101,6 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
         <div class="flex items-center gap-4">
           <span class="hud shrink-0 text-dim">{MANIFESTO.kicker}</span>
           <span class="h-px flex-1 bg-white/10" aria-hidden="true"></span>
-          <span class="hud shrink-0 text-dim">{MANIFESTO.meta}</span>
         </div>
 
         <h2 id="manifesto-heading" data-manifesto-text class="mt-8 font-display text-[clamp(1.7rem,3.35vw,3.25rem)] font-semibold leading-[1.12] tracking-[-0.022em] text-paper">{manifestoWords.map((word, index) => <Fragment><span data-manifesto-word class="inline-block">{word}</span>{index < manifestoWords.length - 1 ? ' ' : ''}</Fragment>)}</h2>

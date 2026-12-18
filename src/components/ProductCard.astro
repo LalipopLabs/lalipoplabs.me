@@ -14,7 +14,9 @@ const { expanded = false, id, class: className = '' } = Astro.props;
 
 const product = PRODUCTS.tabcrate;
 const { links } = product;
-const secondaryLinks = [links.github, links.changelog, links.privacy];
+const secondaryLinks = expanded
+  ? [links.github, links.changelog, links.privacy]
+  : [links.github];
 const [pitchBefore, pitchAfter] = product.pitch.split(product.pitchCode);
 ---
 
@@ -43,50 +45,42 @@ const [pitchBefore, pitchAfter] = product.pitch.split(product.pitchCode);
     class="relative grid gap-7 p-6 min-[560px]:p-8 min-[1100px]:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] min-[1100px]:items-center min-[1200px]:gap-9 min-[1200px]:p-10"
   >
     <!-- Copy column -->
-    <div class="flex min-w-0 flex-col">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span
-          data-beat-scramble
-          data-scramble-text={product.kicker}
-          class="hud text-ice"
-        >
-          {product.kicker}
-        </span>
-        <span
-          class="inline-flex shrink-0 items-center gap-2 rounded-full border border-ice/25 bg-ice/[0.08] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ice"
-        >
-          <span class="live-dot h-1.5 w-1.5 rounded-full bg-ice" aria-hidden="true"></span>
-          {product.status}
-        </span>
-      </div>
+    <div class="flex min-w-0 flex-col justify-center">
+      <span
+        data-beat-scramble
+        data-scramble-text={product.kicker}
+        class="hud text-ice"
+      >
+        {product.kicker}
+      </span>
 
       <h2
-        class="mt-5 font-display text-[clamp(2.3rem,3.3vw,3.2rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-paper"
+        class="mt-4 font-display text-[clamp(2.3rem,3.3vw,3.2rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-paper"
       >
         {product.name}
       </h2>
 
-      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+      <div class="mt-3 flex flex-wrap items-center gap-2">
         <span
-          class="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.025] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ash"
+          class="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.025] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ash"
         >
           {product.version}
         </span>
         <span
-          class="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.025] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ash"
+          class="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.025] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ash"
         >
           {product.manifest}
         </span>
       </div>
 
-      <p class="mt-5 max-w-[43ch] text-[15px] leading-[1.62] text-ash min-[1200px]:text-[15.5px]">
+      <p class="mt-4 max-w-[43ch] text-[15px] leading-[1.6] text-ash min-[1200px]:text-[15.5px]">
         {pitchBefore}<code
           class="rounded-[5px] border border-white/[0.09] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[0.82em] tracking-[0.01em] text-paper"
           >{product.pitchCode}</code
         >{pitchAfter}
       </p>
 
-      <ul class="mt-5 flex flex-col gap-2.5">
+      <ul class="mt-4 flex flex-col gap-2">
         {
           product.features.map((feature) => (
             <li class="flex items-start gap-2.5 text-[14px] leading-snug text-paper/90">
@@ -107,17 +101,41 @@ const [pitchBefore, pitchAfter] = product.pitch.split(product.pitchCode);
         }
       </ul>
 
-      <div class="mt-6 flex flex-wrap items-center gap-2">
-        {
-          product.badges.map((badge) => (
-            <span class="inline-flex items-center rounded-full border border-white/[0.09] bg-white/[0.02] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.07em] text-dim">
-              {badge}
-            </span>
-          ))
-        }
+      <!-- Inline metadata row (Edge · Firefox · Open Source · MV3) -->
+      <div
+        class="mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-dim min-[520px]:flex-nowrap min-[520px]:whitespace-nowrap"
+      >
+        <span class="inline-flex items-center gap-1.5 text-ash">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M13.6 9.8C13.8 9.2 14 8.5 14 7.8C14 4.5 11.3 2 8 2C4.7 2 2 4.7 2 8C2 11.1 4.4 13.7 7.5 14C6.1 13.3 5.2 11.8 5.2 10.1C5.2 8.1 6.7 6.5 8.7 6.5C10.1 6.5 11.3 7.3 11.8 8.5H8.5C8 8.5 7.6 8.9 7.6 9.4C7.6 10 8.1 10.4 8.7 10.4H12.9C13.2 10.4 13.5 10.1 13.6 9.8Z"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Edge</span>
+        </span>
+        <span aria-hidden="true" class="text-white/20">·</span>
+        <span class="inline-flex items-center gap-1.5 text-ash">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8.2" r="5.6" stroke="currentColor" stroke-width="1.2" />
+            <path
+              d="M4.2 5.4C5.4 4.6 7 4.7 8.1 5.6C9.2 6.5 9.2 8.1 8.3 9C7.5 9.8 6.1 9.6 5.6 8.6"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span>Firefox</span>
+        </span>
+        <span aria-hidden="true" class="text-white/20">·</span>
+        <span>Open Source</span>
+        <span aria-hidden="true" class="text-white/20">·</span>
+        <span>MV3</span>
       </div>
 
-      <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3.5 border-t border-white/[0.07] pt-5">
+      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3.5 border-t border-white/[0.07] pt-5">
         <CtaButton variant="primary" href={links.website.href} external>
           <span>{links.website.label}</span>
           <span aria-hidden="true">↗</span>
@@ -150,9 +168,3 @@ const [pitchBefore, pitchAfter] = product.pitch.split(product.pitchCode);
     </div>
   </div>
 </article>
-
-<style>
-  .live-dot {
-    box-shadow: 0 0 0 3px rgba(130, 180, 255, 0.18);
-  }
-</style>

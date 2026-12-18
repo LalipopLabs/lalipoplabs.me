@@ -1,7 +1,7 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { lollipopState, pointerState } from '../lib/lollipopState';
+import { lollipopState, lollipopTarget, pointerState } from '../lib/lollipopState';
 import { GlassShell } from './GlassShell';
 import {
   createCrystalEdgesGeometry,
@@ -52,8 +52,35 @@ function LollipopRig({ onReady }: { onReady?: () => void }) {
     const delta = Math.min(rawDelta, 0.05);
     elapsedRef.current += delta;
 
+    // Smoothly damp live render state toward deterministic scroll target
+    const k = 10;
+    lollipopState.posX = THREE.MathUtils.damp(lollipopState.posX, lollipopTarget.posX, k, delta);
+    lollipopState.posY = THREE.MathUtils.damp(lollipopState.posY, lollipopTarget.posY, k, delta);
+    lollipopState.posZ = THREE.MathUtils.damp(lollipopState.posZ, lollipopTarget.posZ, k, delta);
+    lollipopState.rotX = THREE.MathUtils.damp(lollipopState.rotX, lollipopTarget.rotX, k, delta);
+    lollipopState.rotY = THREE.MathUtils.damp(lollipopState.rotY, lollipopTarget.rotY, k, delta);
+    lollipopState.rotZ = THREE.MathUtils.damp(lollipopState.rotZ, lollipopTarget.rotZ, k, delta);
+    lollipopState.scale = THREE.MathUtils.damp(lollipopState.scale, lollipopTarget.scale, k, delta);
+    lollipopState.glassOpacity = THREE.MathUtils.damp(lollipopState.glassOpacity, lollipopTarget.glassOpacity, k, delta);
+    lollipopState.wireOpacity = THREE.MathUtils.damp(lollipopState.wireOpacity, lollipopTarget.wireOpacity, k, delta);
+    lollipopState.accentMix = THREE.MathUtils.damp(lollipopState.accentMix, lollipopTarget.accentMix, k, delta);
+    lollipopState.scanlineOpacity = THREE.MathUtils.damp(lollipopState.scanlineOpacity, lollipopTarget.scanlineOpacity, k, delta);
+    lollipopState.scanlineProgress = THREE.MathUtils.damp(lollipopState.scanlineProgress, lollipopTarget.scanlineProgress, k, delta);
+    lollipopState.introOpacity = THREE.MathUtils.damp(lollipopState.introOpacity, lollipopTarget.introOpacity, k, delta);
+    lollipopState.introScale = THREE.MathUtils.damp(lollipopState.introScale, lollipopTarget.introScale, k, delta);
+
     const group = groupRef.current;
     if (!group) return;
+
+    const maxVis =
+      Math.max(
+        lollipopState.glassOpacity,
+        lollipopState.wireOpacity,
+        lollipopState.scanlineOpacity,
+      ) * lollipopState.introOpacity;
+    const isVisible = maxVis > 0.008;
+    group.visible = isVisible;
+    if (!isVisible) return;
 
     const targetTiltX = pointerState.active ? -pointerState.y * 0.14 : 0;
     const targetTiltY = pointerState.active ? pointerState.x * 0.22 : 0;
@@ -104,13 +131,13 @@ function LollipopRig({ onReady }: { onReady?: () => void }) {
 
   return (
     <>
-      <ambientLight intensity={0.28} color="#a9c7ee" />
-      <directionalLight position={[4.5, 5.5, 4.5]} intensity={1.9} color="#ffffff" />
-      <directionalLight position={[-4.5, -2, -3]} intensity={1.2} color="#82b4ff" />
+      <ambientLight intensity={0.34} color="#a9c7ee" />
+      <directionalLight position={[4.5, 5.5, 4.5]} intensity={2.4} color="#ffffff" />
+      <directionalLight position={[-4.5, -1.5, 2.5]} intensity={1.65} color="#82b4ff" />
       <pointLight
         ref={pointerLightRef}
         position={[2.2, 1.5, 2.8]}
-        intensity={3.2}
+        intensity={3.6}
         distance={10}
         decay={2}
         color="#dcebff"

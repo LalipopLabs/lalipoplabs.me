@@ -20,13 +20,14 @@ function toWorldY(svgY: number): number {
 
 /**
  * Octagonal crystal + tapered needle LatheGeometry (8 radial facets, flat normals).
- * Built bottom-to-top so Three.js computes outward-facing normals.
+ * Built monotonically bottom-to-top so the tapered needle seats seamlessly into
+ * the lower crystal facets with zero lip or clipping gap.
  */
 export function createCrystalGeometry(): THREE.BufferGeometry {
   const profile: THREE.Vector2[] = [
     new THREE.Vector2(0.002, toWorldY(SVG_STEM_TIP_Y)), // Needle tip
-    new THREE.Vector2(toWorldX(523), toWorldY(486)),    // Needle collar
-    new THREE.Vector2(toWorldX(512) + 0.02, toWorldY(490)), // Head base
+    new THREE.Vector2(toWorldX(524), toWorldY(488)),    // Needle collar seated cleanly at gem base
+    new THREE.Vector2(toWorldX(534), toWorldY(481)),    // Smooth neck flare into lower facets
     new THREE.Vector2(toWorldX(642), toWorldY(427)),    // Lower shoulder (LR)
     new THREE.Vector2(toWorldX(686), toWorldY(307)),    // Equator (R)
     new THREE.Vector2(toWorldX(642), toWorldY(187)),    // Upper shoulder (UR)
@@ -41,10 +42,11 @@ export function createCrystalGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * Crisp structural edges of the 3D faceted crystal (omits diagonal triangulation).
+ * Subtle structural edges of the 3D faceted crystal (higher threshold omits
+ * minor neck bevel rings so the canonical 2D logo silhouette dominates).
  */
 export function createCrystalEdgesGeometry(crystal: THREE.BufferGeometry): THREE.EdgesGeometry {
-  return new THREE.EdgesGeometry(crystal, 12);
+  return new THREE.EdgesGeometry(crystal, 18);
 }
 
 /**
@@ -56,7 +58,7 @@ export function createLogoGraphGeometry(): THREE.BufferGeometry {
   const ur: [number, number] = [toWorldX(642), toWorldY(187)];
   const r: [number, number] = [toWorldX(686), toWorldY(307)];
   const lr: [number, number] = [toWorldX(642), toWorldY(427)];
-  const b: [number, number] = [toWorldX(512), toWorldY(490)];
+  const b: [number, number] = [toWorldX(512), toWorldY(488)];
   const ll: [number, number] = [toWorldX(382), toWorldY(427)];
   const l: [number, number] = [toWorldX(338), toWorldY(307)];
   const ul: [number, number] = [toWorldX(382), toWorldY(187)];
@@ -64,8 +66,8 @@ export function createLogoGraphGeometry(): THREE.BufferGeometry {
   const eqL: [number, number] = [toWorldX(382), toWorldY(299.5)];
   const eqR: [number, number] = [toWorldX(642), toWorldY(299.5)];
 
-  const stemL: [number, number] = [toWorldX(505), toWorldY(486)];
-  const stemR: [number, number] = [toWorldX(519), toWorldY(486)];
+  const stemL: [number, number] = [toWorldX(503), toWorldY(488)];
+  const stemR: [number, number] = [toWorldX(521), toWorldY(488)];
   const stemTip: [number, number] = [toWorldX(512), toWorldY(SVG_STEM_TIP_Y)];
 
   const segments: Array<[[number, number], [number, number]]> = [
@@ -89,9 +91,10 @@ export function createLogoGraphGeometry(): THREE.BufferGeometry {
     [b, eqR],
     [eqR, t],
     [t, b],
-    // #stem needle
+    // #stem needle (closed collar seating into bottom apex)
     [stemL, stemTip],
     [stemTip, stemR],
+    [stemL, stemR],
   ];
 
   const positions = new Float32Array(segments.length * 6);

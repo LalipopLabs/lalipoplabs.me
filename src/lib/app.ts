@@ -1,5 +1,4 @@
 import { initClipboard } from './clipboard';
-import { initHud } from './hud';
 import { initLenis } from './lenis';
 import { initLollipopMount } from './lollipop/mount';
 import { initMagneticAndSpotlights } from './magnetic';
@@ -11,7 +10,6 @@ function boot(): void {
 
   cleanups.push(initLenis());
   cleanups.push(initNav());
-  cleanups.push(initHud());
   cleanups.push(initClipboard());
   cleanups.push(initMagneticAndSpotlights());
 

@@ -12,32 +12,33 @@ const TABCRATE_SHEEN = new THREE.Color('#82b4ff');
 const WORK_COLOR = new THREE.Color();
 
 export function GlassShell({ geometry }: GlassShellProps) {
+  const meshRef = useRef<THREE.Mesh | null>(null);
   const matRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
 
   const material = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: '#08090e',
-        metalness: 0.14,
-        roughness: 0.06,
-        ior: 1.54,
-        reflectivity: 0.96,
-        iridescence: 1,
-        iridescenceIOR: 1.48,
-        iridescenceThicknessMinimum: 140,
-        iridescenceThicknessMaximum: 520,
-        clearcoat: 1,
-        clearcoatRoughness: 0.04,
-        specularIntensity: 1,
+        color: '#0c101b',
+        metalness: 0.24,
+        roughness: 0.045,
+        ior: 1.62,
+        reflectivity: 1.0,
+        iridescence: 1.0,
+        iridescenceIOR: 1.42,
+        iridescenceThicknessMinimum: 160,
+        iridescenceThicknessMaximum: 560,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03,
+        specularIntensity: 1.0,
         specularColor: new THREE.Color('#dcebff'),
-        sheen: 0.35,
-        sheenRoughness: 0.25,
+        sheen: 0.6,
+        sheenRoughness: 0.2,
         sheenColor: new THREE.Color('#dcebff'),
-        envMapIntensity: 2.6,
+        envMapIntensity: 3.6,
         flatShading: true,
         transparent: true,
         depthWrite: false,
-        opacity: 0.56,
+        opacity: 0.64,
       }),
     [],
   );
@@ -51,7 +52,8 @@ export function GlassShell({ geometry }: GlassShellProps) {
 
   useFrame(() => {
     const mat = matRef.current;
-    if (!mat) return;
+    const mesh = meshRef.current;
+    if (!mat || !mesh) return;
 
     const fade = THREE.MathUtils.clamp(
       lollipopState.glassOpacity * lollipopState.introOpacity,
@@ -59,14 +61,17 @@ export function GlassShell({ geometry }: GlassShellProps) {
       1,
     );
 
-    // Base crystal facet opacity 0.56 at full glass so inner 2D schematic shines cleanly through obsidian facets
-    mat.opacity = 0.56 * fade;
-    mat.visible = fade > 0.008;
+    const visible = fade > 0.008;
+    mesh.visible = visible;
+    mat.visible = visible;
+    if (!visible) return;
+
+    mat.opacity = 0.64 * fade;
 
     WORK_COLOR.lerpColors(NEUTRAL_SHEEN, TABCRATE_SHEEN, lollipopState.accentMix);
     mat.specularColor.copy(WORK_COLOR);
     mat.sheenColor.copy(WORK_COLOR);
   });
 
-  return <mesh geometry={geometry} material={material} renderOrder={2} />;
+  return <mesh ref={meshRef} geometry={geometry} material={material} renderOrder={2} />;
 }

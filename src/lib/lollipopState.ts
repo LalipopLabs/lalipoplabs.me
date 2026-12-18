@@ -16,15 +16,15 @@ export interface LollipopState {
 }
 
 export const LOLLIPOP_DEFAULTS: Readonly<LollipopState> = {
-  posX: 1.85,
-  posY: -0.06,
+  posX: 1.75,
+  posY: -0.05,
   posZ: 0,
   rotX: 0.08,
-  rotY: -0.34,
-  rotZ: 0.04,
+  rotY: -0.22,
+  rotZ: 0.03,
   scale: 1,
   glassOpacity: 1,
-  wireOpacity: 0.34,
+  wireOpacity: 0.42,
   accentMix: 0,
   scanlineOpacity: 0.22,
   scanlineProgress: 0.35,
@@ -32,6 +32,7 @@ export const LOLLIPOP_DEFAULTS: Readonly<LollipopState> = {
   introScale: 1,
 };
 
+export const lollipopTarget: LollipopState = { ...LOLLIPOP_DEFAULTS };
 export const lollipopState: LollipopState = { ...LOLLIPOP_DEFAULTS };
 
 export const pointerState = {
@@ -40,6 +41,11 @@ export const pointerState = {
   active: false,
 };
 
+export function snapLollipopToTarget(): void {
+  Object.assign(lollipopState, lollipopTarget);
+}
+
 export function resetLollipopState(): void {
+  Object.assign(lollipopTarget, LOLLIPOP_DEFAULTS);
   Object.assign(lollipopState, LOLLIPOP_DEFAULTS);
 }

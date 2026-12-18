@@ -1,5 +1,4 @@
 ---
-import Hud from '../components/Hud.astro';
 import Nav from '../components/Nav.astro';
 import Toast from '../components/Toast.astro';
 import '../styles/global.css';
@@ -57,7 +56,6 @@ const canonical = new URL(Astro.url.pathname, site).href;
     <a href="#main-content" class="skip-link">Skip to content</a>
     <div class="canvas-texture" aria-hidden="true"></div>
     <Nav />
-    <Hud />
     <slot />
     <Toast />
     <script>

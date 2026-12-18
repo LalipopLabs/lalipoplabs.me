@@ -224,8 +224,17 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Nav dropdown, mobile drawer, toast, HUD & WebGL fallback states
+   Nav auto-hide, dropdown, mobile drawer, toast & WebGL fallback states
 --------------------------------------------------------------------------- */
+
+.nav-header {
+  transform: translateY(0);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-header[data-hidden="true"] {
+  transform: translateY(calc(-100% - 28px));
+}
 
 .nav-dropdown-menu,
 .nav-mobile-drawer {
@@ -275,11 +284,18 @@
     visibility 0s linear 0s;
 }
 
-/* Hide cursor telemetry on coarse/touch pointers */
-@media (hover: none), (pointer: coarse) {
-  [data-hud-coords] {
-    display: none !important;
-  }
+/* Active rule row luminance */
+[data-rule-row][data-active="true"] [data-rule-num] {
+  color: #ffffff;
+}
+[data-rule-row][data-active="true"] [data-rule-title] {
+  color: #ffffff;
+}
+[data-rule-row][data-active="true"] [data-rule-icon-wrap] {
+  color: rgba(255, 255, 255, 0.9);
+}
+[data-rule-row][data-active="true"] .rule-divider {
+  color: rgba(255, 255, 255, 0.28);
 }
 
 /* Static wireframe fallback fades cleanly only after WebGL canvas is ready */

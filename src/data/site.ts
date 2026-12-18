@@ -14,7 +14,6 @@ export const SITE = {
   domain: 'https://lalipoplabs.me',
   githubUrl: 'https://github.com/lalipoplabs',
   copyright: '© 2026 LalipopLabs. All rights reserved.',
-  hudStatus: 'SYS // ONLINE · EST. 2026',
 } as const;
 
 export const NAV = {
@@ -126,7 +125,7 @@ export const WHATS_NEXT = {
   status: 'IN THE WORKS',
   title: "What's next",
   teaser:
-    'Quiet tools in incubation — small, sharp utilities for people who live in their browser. Working on a problem worth solving? Skip the forms and the funnel.',
+    'Small, sharp browser utilities quietly in incubation. Have a problem worth solving? Skip the forms and say hello.',
   cta: {
     label: 'Say hello',
     arrow: '→',
@@ -138,7 +137,6 @@ export const WHATS_NEXT = {
 
 export const MANIFESTO = {
   kicker: '03 // MANIFESTO',
-  meta: '26 WORDS',
   text: "Software asks for nothing you didn't offer: no accounts, no telemetry, no dark patterns. Just quiet, local-first tools engineered to feel native and respect your attention.",
 } as const;
 

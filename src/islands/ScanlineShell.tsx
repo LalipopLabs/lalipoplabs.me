@@ -34,7 +34,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   void main() {
     vec3 normal = normalize(vNormalView);
     vec3 viewDir = normalize(vViewPos);
-    float fresnel = pow(1.0 - abs(dot(normal, viewDir)), 2.6);
+    float fresnel = pow(1.0 - abs(dot(normal, viewDir)), 2.4);
 
     float lines = 0.5 + 0.5 * sin(vLocalPos.y * 54.0 - uTime * 1.4);
     float scanLine = smoothstep(0.55, 0.98, lines);
@@ -46,7 +46,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 ice = vec3(0.51, 0.706, 1.0);
     vec3 tint = mix(neutral, ice, uAccentMix);
 
-    float alpha = (fresnel * (0.48 + 0.52 * scanLine) + band * (0.28 + 0.45 * fresnel)) * uOpacity;
+    float alpha = (fresnel * (0.55 + 0.45 * scanLine) + band * (0.3 + 0.48 * fresnel)) * uOpacity;
     if (alpha < 0.004) discard;
 
     gl_FragColor = vec4(tint, clamp(alpha, 0.0, 0.95));
@@ -54,6 +54,7 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 export function ScanlineShell({ geometry }: ScanlineShellProps) {
+  const meshRef = useRef<THREE.Mesh | null>(null);
   const elapsedRef = useRef(0);
 
   const material = useMemo(
@@ -82,16 +83,26 @@ export function ScanlineShell({ geometry }: ScanlineShellProps) {
   }, [material]);
 
   useFrame((_, rawDelta) => {
+    const mesh = meshRef.current;
+    const opacity = THREE.MathUtils.clamp(
+      lollipopState.scanlineOpacity * lollipopState.introOpacity,
+      0,
+      1,
+    );
+    const visible = opacity > 0.008;
+    if (mesh) mesh.visible = visible;
+    if (!visible) return;
+
     elapsedRef.current += Math.min(rawDelta, 0.05);
     material.uniforms.uTime.value = elapsedRef.current;
-    material.uniforms.uOpacity.value =
-      lollipopState.scanlineOpacity * lollipopState.introOpacity;
+    material.uniforms.uOpacity.value = opacity;
     material.uniforms.uAccentMix.value = lollipopState.accentMix;
     material.uniforms.uScanProgress.value = lollipopState.scanlineProgress;
   });
 
   return (
     <mesh
+      ref={meshRef}
       geometry={geometry}
       material={material}
       scale={[1.008, 1.008, 1.008]}

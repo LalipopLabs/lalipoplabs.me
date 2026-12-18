@@ -32,15 +32,7 @@ const card = WHATS_NEXT;
     <!-- Copy column -->
     <div class="flex min-w-0 flex-col justify-between gap-8">
       <div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="hud text-dim">{card.kicker}</span>
-          <span
-            class="inline-flex shrink-0 items-center gap-2 rounded-full border border-dashed border-white/[0.16] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ash"
-          >
-            <span class="h-1.5 w-1.5 rounded-full border border-ash" aria-hidden="true"></span>
-            {card.status}
-          </span>
-        </div>
+        <span class="hud text-dim">{card.kicker}</span>
 
         <h2
           class="mt-5 font-display text-[clamp(2.1rem,3.3vw,3.2rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-paper"
@@ -48,24 +40,19 @@ const card = WHATS_NEXT;
           {card.title}
         </h2>
 
-        <p class="mt-4 max-w-[46ch] text-[15px] leading-[1.62] text-ash">
+        <p class="mt-4 max-w-[44ch] text-[15px] leading-[1.62] text-ash">
           {card.teaser}
         </p>
       </div>
 
       <div>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <CtaButton
-            variant="secondary"
-            copyValue={card.cta.copyValue}
-            copyLabel={card.cta.copyLabel}
-          >
-            <span>{card.cta.label}</span>{' '}<span aria-hidden="true">{card.cta.arrow}</span>
-          </CtaButton>
-          <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
-            Click to copy · no mail client
-          </span>
-        </div>
+        <CtaButton
+          variant="secondary"
+          copyValue={card.cta.copyValue}
+          copyLabel={card.cta.copyLabel}
+        >
+          <span>{card.cta.label}</span>{' '}<span aria-hidden="true">{card.cta.arrow}</span>
+        </CtaButton>
       </div>
     </div>
 
