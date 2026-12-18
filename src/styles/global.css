@@ -298,6 +298,44 @@
   color: rgba(255, 255, 255, 0.28);
 }
 
+/* ---------------------------------------------------------------------------
+   Lollipop stage
+
+   Default / fallback / reduced-motion: the stage is anchored to Beat 00 Hero
+   (document top, one small-viewport-height tall) so the static 2D wireframe
+   scrolls out of view with the Hero instead of hovering over later beats.
+   Absolutely positioned, so it never contributes to layout (zero CLS).
+
+   data-webgl="ready" (live WebGL2): the stage becomes the original fixed,
+   full-viewport canvas plane — identical to the shipped 3D behaviour.
+--------------------------------------------------------------------------- */
+
+.lollipop-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100svh;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.lollipop-stage[data-webgl="ready"] {
+  position: fixed;
+  inset: 0;
+  height: auto;
+}
+
+/* Reduced motion never upgrades to WebGL; keep the fallback hero-anchored even
+   if a ready state is somehow reached (e.g. the OS setting toggles at runtime). */
+@media (prefers-reduced-motion: reduce) {
+  .lollipop-stage[data-webgl="ready"] {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 100svh;
+  }
+}
+
 /* Static wireframe fallback fades cleanly only after WebGL canvas is ready */
 .lollipop-fallback {
   opacity: 1;
