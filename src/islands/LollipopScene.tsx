@@ -146,18 +146,23 @@ function LollipopRig({ onReady }: { onReady?: () => void }) {
       delta,
     );
 
-    const calmBreath = Math.sin(elapsedRef.current * 0.9) * 0.014;
+    // Restrained zero-G additive idle motion across all visible beats (never gated to Beat 00)
+    const elapsed = elapsedRef.current;
+    const idleRotY = Math.sin(elapsed * 0.42) * 0.14;
+    const idlePosY = Math.sin(elapsed * 0.72) * 0.045;
+    const idleRotX = Math.sin(elapsed * 0.36) * 0.025;
+    const idleRotZ = Math.cos(elapsed * 0.29) * 0.02;
     const s = lollipopState.scale * lollipopState.introScale;
 
     group.position.set(
       lollipopState.posX,
-      lollipopState.posY + calmBreath,
+      lollipopState.posY + idlePosY,
       lollipopState.posZ,
     );
     group.rotation.set(
-      lollipopState.rotX + tiltRef.current.x,
-      lollipopState.rotY + tiltRef.current.y,
-      lollipopState.rotZ,
+      lollipopState.rotX + tiltRef.current.x + idleRotX,
+      lollipopState.rotY + tiltRef.current.y + idleRotY,
+      lollipopState.rotZ + idleRotZ,
     );
     group.scale.set(s, s, s);
 

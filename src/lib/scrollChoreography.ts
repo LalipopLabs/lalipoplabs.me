@@ -290,90 +290,85 @@ export function initScrollChoreography(): () => void {
     beat02End: LollipopPose;
     beat03Exit: LollipopPose;
   }) => {
-    let st1A: ScrollTrigger | null = null;
-    let st1B: ScrollTrigger | null = null;
-    let st2Man: ScrollTrigger | null = null;
-    let st3Exit: ScrollTrigger | null = null;
+    const anchors = {
+      y0: 0,
+      y1A: 1,
+      y1B: 2,
+      y2Mid: 3,
+      y2End: 4,
+      y3Exit: 5,
+    };
 
-    const evaluate = () => {
-      const p3 = st3Exit?.progress ?? 0;
-      const p2 = st2Man?.progress ?? 0;
-      const p1B = st1B?.progress ?? 0;
-      const p1A = st1A?.progress ?? 0;
+    const measureAnchors = () => {
+      const vh = Math.max(1, window.innerHeight);
+      const sy = window.scrollY;
+      const docTop = (el: Element | null, fallback: number) =>
+        el ? el.getBoundingClientRect().top + sy : fallback;
+      const docBottom = (el: Element | null, fallback: number) =>
+        el ? el.getBoundingClientRect().bottom + sy : fallback;
 
-      if (p3 > 0) {
-        const eased = p3 * p3;
-        lerpPose(poses.beat02End, poses.beat03Exit, eased);
-      } else if (p2 > 0) {
-        if (p2 <= 0.28) {
-          lerpPose(poses.beat01B, poses.beat02Mid, p2 / 0.28);
-        } else {
-          lerpPose(poses.beat02Mid, poses.beat02End, (p2 - 0.28) / 0.72);
-        }
-      } else if (p1B > 0) {
-        lerpPose(poses.beat01A, poses.beat01B, p1B);
-      } else if (p1A > 0) {
-        lerpPose(poses.hero, poses.beat01A, p1A);
+      const pcTop = docTop(productCard, vh * 1.1);
+      const wnTop = docTop(whatsNext, pcTop + vh * 0.65);
+      const manTop = docTop(manifesto, wnTop + vh * 0.55);
+      const manBot = docBottom(manifesto, manTop + vh * 0.95);
+      const rulesTop = docTop(rules, manBot);
+
+      // Strictly monotonic document scroll milestones — zero dead-zone plateaus from Beat 00 to exit
+      anchors.y0 = 0;
+      anchors.y1A = Math.max(anchors.y0 + 1, pcTop - vh * 0.24);
+      anchors.y1B = Math.max(anchors.y1A + 1, wnTop - vh * 0.3);
+      anchors.y2Mid = Math.max(anchors.y1B + 1, manTop - vh * 0.25);
+      anchors.y2End = Math.max(anchors.y2Mid + 1, manBot - vh * 0.74);
+      anchors.y3Exit = Math.max(anchors.y2End + 1, rulesTop - vh * 0.56);
+    };
+
+    let masterTrigger: ScrollTrigger | null = null;
+
+    const evaluate = (scrollPos?: number) => {
+      const y = Math.max(0, scrollPos ?? masterTrigger?.scroll() ?? window.scrollY);
+      const { y0, y1A, y1B, y2Mid, y2End, y3Exit } = anchors;
+
+      if (y >= y3Exit) {
+        lerpPose(poses.beat03Exit, poses.beat03Exit, 0);
+      } else if (y >= y2End) {
+        const t = (y - y2End) / (y3Exit - y2End);
+        lerpPose(poses.beat02End, poses.beat03Exit, t * t);
+      } else if (y >= y2Mid) {
+        const t = (y - y2Mid) / (y2End - y2Mid);
+        lerpPose(poses.beat02Mid, poses.beat02End, t);
+      } else if (y >= y1B) {
+        const t = (y - y1B) / (y2Mid - y1B);
+        lerpPose(poses.beat01B, poses.beat02Mid, t);
+      } else if (y >= y1A) {
+        const t = (y - y1A) / (y1B - y1A);
+        lerpPose(poses.beat01A, poses.beat01B, t);
       } else {
-        lerpPose(poses.hero, poses.hero, 0);
+        const t = (y - y0) / (y1A - y0);
+        lerpPose(poses.hero, poses.beat01A, t);
       }
     };
 
-    if (productCard) {
-      st1A = ScrollTrigger.create({
-        trigger: productCard,
-        start: 'top bottom',
-        end: 'top 34%',
-        invalidateOnRefresh: true,
-        onUpdate: evaluate,
-      });
-    }
+    measureAnchors();
+    masterTrigger = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      invalidateOnRefresh: true,
+      onUpdate: (self) => evaluate(self.scroll()),
+    });
 
-    if (whatsNext) {
-      st1B = ScrollTrigger.create({
-        trigger: whatsNext,
-        start: 'top 88%',
-        end: 'top 36%',
-        invalidateOnRefresh: true,
-        onUpdate: evaluate,
-      });
-    }
-
-    if (manifesto) {
-      st2Man = ScrollTrigger.create({
-        trigger: manifesto,
-        start: 'top 84%',
-        end: 'bottom 72%',
-        invalidateOnRefresh: true,
-        onUpdate: evaluate,
-      });
-    }
-
-    if (rules) {
-      st3Exit = ScrollTrigger.create({
-        trigger: rules,
-        start: 'top 72%',
-        end: 'top 46%',
-        invalidateOnRefresh: true,
-        onUpdate: evaluate,
-      });
-    }
-
-    evaluate();
+    evaluate(window.scrollY);
     snapLollipopToTarget();
 
     const onRefresh = () => {
-      evaluate();
+      measureAnchors();
+      evaluate(masterTrigger?.scroll() ?? window.scrollY);
       snapLollipopToTarget();
     };
     ScrollTrigger.addEventListener('refresh', onRefresh);
 
     return () => {
       ScrollTrigger.removeEventListener('refresh', onRefresh);
-      st1A?.kill();
-      st1B?.kill();
-      st2Man?.kill();
-      st3Exit?.kill();
+      masterTrigger?.kill();
     };
   };
 
@@ -399,11 +394,11 @@ export function initScrollChoreography(): () => void {
       // Beat 01A (TabCrate): larger, brightly rim-lit in left lane + #82B4FF ice blue
       beat01A: {
         posX: -1.68,
-        posY: 0.02,
+        posY: 0.08,
         posZ: 0.12,
         rotX: 0.1,
         rotY: Math.PI * 0.44,
-        rotZ: -0.05,
+        rotZ: -0.06,
         scale: 1.04,
         glassOpacity: 0.98,
         wireOpacity: 0.3,
@@ -416,11 +411,11 @@ export function initScrollChoreography(): () => void {
       // Beat 01B (What's next): prominent left lane + subtle holographic prism RGB
       beat01B: {
         posX: -1.64,
-        posY: 0.04,
+        posY: -0.06,
         posZ: 0.08,
         rotX: 0.12,
         rotY: Math.PI * 0.84,
-        rotZ: -0.03,
+        rotZ: 0.04,
         scale: 1.0,
         glassOpacity: 0.95,
         wireOpacity: 0.34,
@@ -433,11 +428,11 @@ export function initScrollChoreography(): () => void {
       // Beat 02 early: strip color back to stark monochrome, start X-ray dissolve
       beat02Mid: {
         posX: -1.78,
-        posY: 0.0,
+        posY: 0.04,
         posZ: 0.04,
         rotX: 0.1,
-        rotY: Math.PI * 1.15,
-        rotZ: 0.02,
+        rotY: Math.PI * 1.18,
+        rotZ: -0.02,
         scale: 0.96,
         glassOpacity: 0.45,
         wireOpacity: 0.72,
@@ -450,7 +445,7 @@ export function initScrollChoreography(): () => void {
       // Beat 02 late: pure white/silver monochrome X-ray wireframe
       beat02End: {
         posX: -1.76,
-        posY: 0.04,
+        posY: -0.04,
         posZ: 0.05,
         rotX: 0.14,
         rotY: Math.PI * 1.85,
@@ -505,11 +500,11 @@ export function initScrollChoreography(): () => void {
       },
       beat01A: {
         posX: 0,
-        posY: 0.92,
+        posY: 0.96,
         posZ: -1.35,
         rotX: 0.1,
         rotY: Math.PI * 0.45,
-        rotZ: -0.04,
+        rotZ: -0.05,
         scale: 0.44,
         glassOpacity: 0.18,
         wireOpacity: 0.14,
@@ -521,11 +516,11 @@ export function initScrollChoreography(): () => void {
       },
       beat01B: {
         posX: 0,
-        posY: 0.98,
+        posY: 0.88,
         posZ: -1.35,
         rotX: 0.12,
-        rotY: Math.PI * 0.8,
-        rotZ: -0.03,
+        rotY: Math.PI * 0.84,
+        rotZ: 0.04,
         scale: 0.44,
         glassOpacity: 0.18,
         wireOpacity: 0.16,
@@ -537,11 +532,11 @@ export function initScrollChoreography(): () => void {
       },
       beat02Mid: {
         posX: 0,
-        posY: 1.15,
+        posY: 1.12,
         posZ: -1.1,
         rotX: 0.1,
-        rotY: Math.PI * 1.15,
-        rotZ: 0.01,
+        rotY: Math.PI * 1.18,
+        rotZ: -0.02,
         scale: 0.44,
         glassOpacity: 0.32,
         wireOpacity: 0.42,
@@ -553,7 +548,7 @@ export function initScrollChoreography(): () => void {
       },
       beat02End: {
         posX: 0,
-        posY: 1.18,
+        posY: 1.2,
         posZ: -1.0,
         rotX: 0.14,
         rotY: Math.PI * 1.85,
