@@ -22,3 +22,4 @@ yarn-debug.log*
 
 # Playwright CLI verification artifacts
 .playwright-cli/
+.wrangler

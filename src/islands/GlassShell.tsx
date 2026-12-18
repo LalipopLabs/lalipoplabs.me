@@ -36,11 +36,12 @@ export function GlassShell({ geometry }: GlassShellProps) {
         sheen: 0.55,
         sheenRoughness: 0.22,
         sheenColor: new THREE.Color('#e4e4e7'),
-        envMapIntensity: 3.8,
+        envMapIntensity: 4.1,
         flatShading: true,
+        side: THREE.FrontSide,
         transparent: true,
-        depthWrite: false,
-        opacity: 0.64,
+        depthWrite: true,
+        opacity: 0.84,
       }),
     [],
   );
@@ -69,7 +70,11 @@ export function GlassShell({ geometry }: GlassShellProps) {
     if (!visible) return;
 
     elapsedRef.current += Math.min(rawDelta, 0.05);
-    mat.opacity = 0.66 * fade;
+    mat.opacity = 0.84 * fade;
+
+    // Occlude back-facing wireframe edges while the obsidian shell is solid (Beats 00-01B),
+    // then release depthWrite so Beat 02's hollow geodesic X-ray cage reveals cleanly.
+    mat.depthWrite = lollipopState.glassOpacity > 0.25;
 
     // Pure monochrome in Beat 00/02 -> restrained iridescence in Beat 01A -> spectral prism in Beat 01B
     const prism = THREE.MathUtils.clamp(lollipopState.prismMix, 0, 1);
@@ -91,5 +96,5 @@ export function GlassShell({ geometry }: GlassShellProps) {
     mat.sheenColor.copy(WORK_COLOR);
   });
 
-  return <mesh ref={meshRef} geometry={geometry} material={material} renderOrder={2} />;
+  return <mesh ref={meshRef} geometry={geometry} material={material} renderOrder={1} />;
 }

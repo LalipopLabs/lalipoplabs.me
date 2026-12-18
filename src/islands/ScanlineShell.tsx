@@ -78,6 +78,7 @@ export function ScanlineShell({ geometry }: ScanlineShellProps) {
           uScanProgress: { value: 0.25 },
         },
         transparent: true,
+        depthTest: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         side: THREE.FrontSide,
@@ -115,7 +116,7 @@ export function ScanlineShell({ geometry }: ScanlineShellProps) {
       ref={meshRef}
       geometry={geometry}
       material={material}
-      scale={[1.008, 1.008, 1.008]}
+      scale={[1.005, 1.005, 1.005]}
       renderOrder={3}
     />
   );
