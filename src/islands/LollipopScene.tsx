@@ -17,8 +17,15 @@ interface LollipopSceneProps {
   onContextLost?: () => void;
 }
 
+const MONO_KEY = new THREE.Color('#f4f4f5');
+const MONO_RIM = new THREE.Color('#d4d4d8');
+const ICE_ACCENT = new THREE.Color('#82b4ff');
+const PRISM_LIGHT = new THREE.Color();
+const WORK_COLOR = new THREE.Color();
+
 function LollipopRig({ onReady }: { onReady?: () => void }) {
   const groupRef = useRef<THREE.Group | null>(null);
+  const rimLightRef = useRef<THREE.DirectionalLight | null>(null);
   const pointerLightRef = useRef<THREE.PointLight | null>(null);
   const readyNotifiedRef = useRef(false);
   const elapsedRef = useRef(0);
@@ -61,13 +68,54 @@ function LollipopRig({ onReady }: { onReady?: () => void }) {
     lollipopState.rotY = THREE.MathUtils.damp(lollipopState.rotY, lollipopTarget.rotY, k, delta);
     lollipopState.rotZ = THREE.MathUtils.damp(lollipopState.rotZ, lollipopTarget.rotZ, k, delta);
     lollipopState.scale = THREE.MathUtils.damp(lollipopState.scale, lollipopTarget.scale, k, delta);
-    lollipopState.glassOpacity = THREE.MathUtils.damp(lollipopState.glassOpacity, lollipopTarget.glassOpacity, k, delta);
-    lollipopState.wireOpacity = THREE.MathUtils.damp(lollipopState.wireOpacity, lollipopTarget.wireOpacity, k, delta);
-    lollipopState.accentMix = THREE.MathUtils.damp(lollipopState.accentMix, lollipopTarget.accentMix, k, delta);
-    lollipopState.scanlineOpacity = THREE.MathUtils.damp(lollipopState.scanlineOpacity, lollipopTarget.scanlineOpacity, k, delta);
-    lollipopState.scanlineProgress = THREE.MathUtils.damp(lollipopState.scanlineProgress, lollipopTarget.scanlineProgress, k, delta);
-    lollipopState.introOpacity = THREE.MathUtils.damp(lollipopState.introOpacity, lollipopTarget.introOpacity, k, delta);
-    lollipopState.introScale = THREE.MathUtils.damp(lollipopState.introScale, lollipopTarget.introScale, k, delta);
+    lollipopState.glassOpacity = THREE.MathUtils.damp(
+      lollipopState.glassOpacity,
+      lollipopTarget.glassOpacity,
+      k,
+      delta,
+    );
+    lollipopState.wireOpacity = THREE.MathUtils.damp(
+      lollipopState.wireOpacity,
+      lollipopTarget.wireOpacity,
+      k,
+      delta,
+    );
+    lollipopState.blueMix = THREE.MathUtils.damp(
+      lollipopState.blueMix,
+      lollipopTarget.blueMix,
+      k,
+      delta,
+    );
+    lollipopState.prismMix = THREE.MathUtils.damp(
+      lollipopState.prismMix,
+      lollipopTarget.prismMix,
+      k,
+      delta,
+    );
+    lollipopState.scanlineOpacity = THREE.MathUtils.damp(
+      lollipopState.scanlineOpacity,
+      lollipopTarget.scanlineOpacity,
+      k,
+      delta,
+    );
+    lollipopState.scanlineProgress = THREE.MathUtils.damp(
+      lollipopState.scanlineProgress,
+      lollipopTarget.scanlineProgress,
+      k,
+      delta,
+    );
+    lollipopState.introOpacity = THREE.MathUtils.damp(
+      lollipopState.introOpacity,
+      lollipopTarget.introOpacity,
+      k,
+      delta,
+    );
+    lollipopState.introScale = THREE.MathUtils.damp(
+      lollipopState.introScale,
+      lollipopTarget.introScale,
+      k,
+      delta,
+    );
 
     const group = groupRef.current;
     if (!group) return;
@@ -113,34 +161,53 @@ function LollipopRig({ onReady }: { onReady?: () => void }) {
     );
     group.scale.set(s, s, s);
 
+    const blue = THREE.MathUtils.clamp(lollipopState.blueMix, 0, 1);
+    const prism = THREE.MathUtils.clamp(lollipopState.prismMix, 0, 1);
+    const hue = (elapsedRef.current * 0.09) % 1;
+    PRISM_LIGHT.setHSL(hue, 0.45, 0.78);
+
+    const rim = rimLightRef.current;
+    if (rim) {
+      WORK_COLOR.copy(MONO_RIM)
+        .lerp(ICE_ACCENT, blue)
+        .lerp(PRISM_LIGHT, prism * 0.85);
+      rim.color.copy(WORK_COLOR);
+      rim.intensity = 1.9 + blue * 1.4 + prism * 1.1;
+    }
+
     const pLight = pointerLightRef.current;
     if (pLight) {
-      const lx = lollipopState.posX + (pointerState.active ? pointerState.x * 2.4 : 1.4);
-      const ly = lollipopState.posY + (pointerState.active ? pointerState.y * 2.0 : 1.2);
+      const lx = lollipopState.posX + (pointerState.active ? pointerState.x * 2.4 : 1.5);
+      const ly = lollipopState.posY + (pointerState.active ? pointerState.y * 2.0 : 1.3);
       lightPosRef.current.x = THREE.MathUtils.damp(lightPosRef.current.x, lx, 5.5, delta);
       lightPosRef.current.y = THREE.MathUtils.damp(lightPosRef.current.y, ly, 5.5, delta);
       pLight.position.set(lightPosRef.current.x, lightPosRef.current.y, 2.8);
-      pLight.intensity = 3.2 + lollipopState.accentMix * 1.6;
-      pLight.color.setRGB(
-        THREE.MathUtils.lerp(0.86, 0.51, lollipopState.accentMix),
-        THREE.MathUtils.lerp(0.92, 0.706, lollipopState.accentMix),
-        1.0,
-      );
+      pLight.intensity = 3.6 + blue * 1.8 + prism * 1.5;
+
+      WORK_COLOR.copy(MONO_KEY)
+        .lerp(ICE_ACCENT, blue)
+        .lerp(PRISM_LIGHT, prism * 0.85);
+      pLight.color.copy(WORK_COLOR);
     }
   });
 
   return (
     <>
-      <ambientLight intensity={0.34} color="#a9c7ee" />
-      <directionalLight position={[4.5, 5.5, 4.5]} intensity={2.4} color="#ffffff" />
-      <directionalLight position={[-4.5, -1.5, 2.5]} intensity={1.65} color="#82b4ff" />
+      <ambientLight intensity={0.34} color="#e4e4e7" />
+      <directionalLight position={[4.5, 5.5, 4.5]} intensity={2.5} color="#ffffff" />
+      <directionalLight
+        ref={rimLightRef}
+        position={[-4.5, -1.5, 2.5]}
+        intensity={1.9}
+        color="#d4d4d8"
+      />
       <pointLight
         ref={pointerLightRef}
         position={[2.2, 1.5, 2.8]}
         intensity={3.6}
         distance={10}
         decay={2}
-        color="#dcebff"
+        color="#f4f4f5"
       />
       <StudioEnv />
 
@@ -177,7 +244,7 @@ export function LollipopScene({ onReady, onContextLost }: LollipopSceneProps) {
       style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.25;
+        gl.toneMappingExposure = 1.28;
         gl.setClearColor(0x000000, 0);
 
         const canvas = gl.domElement;

@@ -132,7 +132,6 @@ export const WHATS_NEXT = {
     copyValue: SITE.email,
     copyLabel: `Copied ${SITE.email}`,
   },
-  frameCaption: 'INCUBATING // 01',
 } as const;
 
 export const MANIFESTO = {

@@ -191,9 +191,9 @@
   );
 }
 
-/* Holo chrome text fill */
+/* Holo chrome text fill (pure monochrome silver/white) */
 .text-chrome {
-  background: linear-gradient(100deg, #ffffff 0%, #dcebff 28%, #ffffff 50%, #8fa8c7 74%, #ffffff 100%);
+  background: linear-gradient(100deg, #ffffff 0%, #e4e4e7 28%, #ffffff 50%, #a1a1aa 74%, #ffffff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

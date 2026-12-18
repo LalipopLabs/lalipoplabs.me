@@ -136,7 +136,12 @@ const [pitchBefore, pitchAfter] = product.pitch.split(product.pitchCode);
       </div>
 
       <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3.5 border-t border-white/[0.07] pt-5">
-        <CtaButton variant="primary" href={links.website.href} external>
+        <CtaButton
+          variant="primary"
+          href={links.website.href}
+          external
+          class="hover:!bg-mist hover:!shadow-[0_0_24px_rgba(130,180,255,0.22)]"
+        >
           <span>{links.website.label}</span>
           <span aria-hidden="true">↗</span>
         </CtaButton>

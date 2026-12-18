@@ -8,9 +8,10 @@ interface WireframeSkeletonProps {
   logoGeometry: THREE.BufferGeometry;
 }
 
-const CHROME_WHITE = new THREE.Color('#dcebff');
-const ICE_ACCENT = new THREE.Color('#82b4ff');
+const SILVER_WHITE = new THREE.Color('#e4e4e7');
 const PURE_WHITE = new THREE.Color('#ffffff');
+const ICE_ACCENT = new THREE.Color('#82b4ff');
+const PRISM_COLOR = new THREE.Color();
 const WORK_COLOR = new THREE.Color();
 
 export function WireframeSkeleton({
@@ -18,11 +19,12 @@ export function WireframeSkeleton({
   logoGeometry,
 }: WireframeSkeletonProps) {
   const groupRef = useRef<THREE.Group | null>(null);
+  const elapsedRef = useRef(0);
 
   const outerMat = useMemo(
     () =>
       new THREE.LineBasicMaterial({
-        color: '#dcebff',
+        color: '#e4e4e7',
         transparent: true,
         opacity: 0.14,
         blending: THREE.AdditiveBlending,
@@ -50,7 +52,7 @@ export function WireframeSkeleton({
     };
   }, [outerMat, innerMat]);
 
-  useFrame(() => {
+  useFrame((_, rawDelta) => {
     const group = groupRef.current;
     const baseOpacity = THREE.MathUtils.clamp(
       lollipopState.wireOpacity * lollipopState.introOpacity,
@@ -62,14 +64,24 @@ export function WireframeSkeleton({
     if (group) group.visible = visible;
     if (!visible) return;
 
-    // Keep 3D lathe rings subtle so canonical 2D logo silhouette dominates
+    elapsedRef.current += Math.min(rawDelta, 0.05);
+
     outerMat.opacity = Math.min(0.42, baseOpacity * 0.28);
     innerMat.opacity = Math.min(1, baseOpacity * 1.65);
 
-    WORK_COLOR.lerpColors(CHROME_WHITE, ICE_ACCENT, lollipopState.accentMix);
+    const blue = THREE.MathUtils.clamp(lollipopState.blueMix, 0, 1);
+    const prism = THREE.MathUtils.clamp(lollipopState.prismMix, 0, 1);
+    const hue = (elapsedRef.current * 0.09 + 0.12) % 1;
+    PRISM_COLOR.setHSL(hue, 0.48, 0.8);
+
+    WORK_COLOR.copy(SILVER_WHITE)
+      .lerp(ICE_ACCENT, blue)
+      .lerp(PRISM_COLOR, prism * 0.82);
     outerMat.color.copy(WORK_COLOR);
 
-    WORK_COLOR.lerpColors(PURE_WHITE, ICE_ACCENT, lollipopState.accentMix * 0.8);
+    WORK_COLOR.copy(PURE_WHITE)
+      .lerp(ICE_ACCENT, blue * 0.84)
+      .lerp(PRISM_COLOR, prism * 0.72);
     innerMat.color.copy(WORK_COLOR);
   });
 

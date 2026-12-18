@@ -8,7 +8,8 @@ export interface LollipopState {
   scale: number;
   glassOpacity: number;
   wireOpacity: number;
-  accentMix: number;
+  blueMix: number;
+  prismMix: number;
   scanlineOpacity: number;
   scanlineProgress: number;
   introOpacity: number;
@@ -24,9 +25,10 @@ export const LOLLIPOP_DEFAULTS: Readonly<LollipopState> = {
   rotZ: 0.03,
   scale: 1,
   glassOpacity: 1,
-  wireOpacity: 0.42,
-  accentMix: 0,
-  scanlineOpacity: 0.22,
+  wireOpacity: 0.4,
+  blueMix: 0,
+  prismMix: 0,
+  scanlineOpacity: 0.2,
   scanlineProgress: 0.35,
   introOpacity: 1,
   introScale: 1,

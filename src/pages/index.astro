@@ -68,7 +68,7 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
       </div>
     </section>
 
-    <!-- Beat 01: TabCrate + What's next (desktop: right lane, keeping the 3D crystal lane clear) -->
+    <!-- Beat 01: TabCrate + What's next (desktop: right lane, keeping the 3D crystal showcase lane clear) -->
     <section
       id="tabcrate"
       data-beat="01"
@@ -76,19 +76,19 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
       class="relative scroll-mt-24 border-t border-white/[0.07] py-24 min-[900px]:py-32"
     >
       <div
-        class="flex flex-col gap-6 min-[900px]:ml-auto min-[900px]:w-[66%] min-[900px]:gap-7 min-[1200px]:w-[60%]"
+        class="flex flex-col gap-10 min-[900px]:ml-auto min-[900px]:w-[62%] min-[900px]:gap-14 min-[1200px]:w-[58%]"
       >
         <ProductCard expanded={false} />
         <WhatsNextCard />
       </div>
     </section>
 
-    <!-- Beat 02: Manifesto -->
+    <!-- Beat 02: Manifesto (unpinned Flake-style word luminance reveal) -->
     <section
       id="manifesto"
       data-beat="02"
       aria-labelledby="manifesto-heading"
-      class="relative flex min-h-[100svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] py-24 min-[900px]:py-32"
+      class="relative flex min-h-[88svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] py-32 min-[900px]:min-h-[96svh] min-[900px]:py-44"
     >
       <!-- Subtle dark radial readability scrim over the fixed 3D canvas -->
       <div
@@ -104,11 +104,6 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
         </div>
 
         <h2 id="manifesto-heading" data-manifesto-text class="mt-8 font-display text-[clamp(1.7rem,3.35vw,3.25rem)] font-semibold leading-[1.12] tracking-[-0.022em] text-paper">{manifestoWords.map((word, index) => <Fragment><span data-manifesto-word class="inline-block">{word}</span>{index < manifestoWords.length - 1 ? ' ' : ''}</Fragment>)}</h2>
-
-        <div class="mt-10 flex items-center gap-3 min-[900px]:mt-12">
-          <span class="h-px w-8 bg-white/25" aria-hidden="true"></span>
-          <span class="hud text-dim">LALIPOPLABS — STUDIO MANIFESTO</span>
-        </div>
       </div>
     </section>
 
@@ -160,7 +155,7 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
             >
               <span
                 data-rules-progress-fill
-                class="absolute left-1/2 top-0 h-1/4 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-paper to-frost"
+                class="absolute left-1/2 top-0 h-1/4 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-paper to-zinc-300"
               ></span>
             </div>
 

@@ -18,7 +18,7 @@ const wordmark = SITE.name.toUpperCase();
     aria-hidden="true"
   ></span>
   <span
-    class="pointer-events-none absolute -top-48 left-1/2 h-96 w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(220,235,255,0.055),transparent)]"
+    class="pointer-events-none absolute -top-48 left-1/2 h-96 w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.045),transparent)]"
     aria-hidden="true"
   ></span>
 
@@ -38,7 +38,7 @@ const wordmark = SITE.name.toUpperCase();
             data-magnetic-strength="4"
             data-footer-email
             aria-label={`Copy email address ${email}`}
-            class="footer-email group inline-flex max-w-full items-center gap-3 text-left font-display text-[clamp(1.35rem,4.1vw,3.1rem)] font-semibold leading-none tracking-[-0.03em] text-paper transition-colors duration-200 hover:text-mist"
+            class="footer-email group inline-flex max-w-full items-center gap-3 text-left font-display text-[clamp(1.35rem,4.1vw,3.1rem)] font-semibold leading-none tracking-[-0.03em] text-paper transition-colors duration-200 hover:text-zinc-300"
           >
             <span
               class="whitespace-nowrap decoration-white/30 decoration-[1.5px] underline-offset-[12px] transition-[text-decoration-line] duration-200 group-hover:underline"
@@ -144,11 +144,11 @@ const wordmark = SITE.name.toUpperCase();
       <defs>
         <linearGradient id="footer-wordmark-grad" x1="0" y1="0" x2="1" y2="0.35">
           <stop offset="0" stop-color="#FFFFFF"></stop>
-          <stop offset="0.18" stop-color="#DCEBFF"></stop>
-          <stop offset="0.38" stop-color="#A9C7EE"></stop>
+          <stop offset="0.18" stop-color="#E4E4E7"></stop>
+          <stop offset="0.38" stop-color="#A1A1AA"></stop>
           <stop offset="0.55" stop-color="#FFFFFF"></stop>
-          <stop offset="0.74" stop-color="#8FA8C7"></stop>
-          <stop offset="0.9" stop-color="#DCEBFF"></stop>
+          <stop offset="0.74" stop-color="#71717A"></stop>
+          <stop offset="0.9" stop-color="#E4E4E7"></stop>
           <stop offset="1" stop-color="#FFFFFF"></stop>
         </linearGradient>
         <clipPath id="footer-wordmark-clip">
@@ -234,7 +234,7 @@ const wordmark = SITE.name.toUpperCase();
   @media (hover: hover) and (pointer: fine) {
     .footer-wordmark:hover .wordmark-fill {
       opacity: 1;
-      filter: drop-shadow(0 0 24px rgba(220, 235, 255, 0.28));
+      filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.22));
     }
 
     .footer-wordmark:hover .wordmark-outline {

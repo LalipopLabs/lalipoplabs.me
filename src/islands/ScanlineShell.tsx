@@ -24,7 +24,8 @@ const VERTEX_SHADER = /* glsl */ `
 const FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
-  uniform float uAccentMix;
+  uniform float uBlueMix;
+  uniform float uPrismMix;
   uniform float uScanProgress;
 
   varying vec3 vNormalView;
@@ -42,9 +43,16 @@ const FRAGMENT_SHADER = /* glsl */ `
     float bandCenter = mix(-1.75, 1.75, fract(uScanProgress));
     float band = exp(-pow((vLocalPos.y - bandCenter) * 4.2, 2.0));
 
-    vec3 neutral = vec3(0.86, 0.92, 1.0);
+    // Pure silver-white monochrome base
+    vec3 mono = vec3(0.92, 0.92, 0.94);
+    // TabCrate ice blue (#82B4FF)
     vec3 ice = vec3(0.51, 0.706, 1.0);
-    vec3 tint = mix(neutral, ice, uAccentMix);
+    // Restrained pearlescent RGB prism
+    float phase = vLocalPos.y * 0.22 + uTime * 0.14;
+    vec3 prism = 0.76 + 0.22 * cos(6.28318 * (phase + vec3(0.0, 0.33, 0.67)));
+
+    vec3 tint = mix(mono, ice, uBlueMix);
+    tint = mix(tint, prism, uPrismMix * 0.85);
 
     float alpha = (fresnel * (0.55 + 0.45 * scanLine) + band * (0.3 + 0.48 * fresnel)) * uOpacity;
     if (alpha < 0.004) discard;
@@ -65,7 +73,8 @@ export function ScanlineShell({ geometry }: ScanlineShellProps) {
         uniforms: {
           uTime: { value: 0 },
           uOpacity: { value: 0.2 },
-          uAccentMix: { value: 0 },
+          uBlueMix: { value: 0 },
+          uPrismMix: { value: 0 },
           uScanProgress: { value: 0.25 },
         },
         transparent: true,
@@ -96,7 +105,8 @@ export function ScanlineShell({ geometry }: ScanlineShellProps) {
     elapsedRef.current += Math.min(rawDelta, 0.05);
     material.uniforms.uTime.value = elapsedRef.current;
     material.uniforms.uOpacity.value = opacity;
-    material.uniforms.uAccentMix.value = lollipopState.accentMix;
+    material.uniforms.uBlueMix.value = lollipopState.blueMix;
+    material.uniforms.uPrismMix.value = lollipopState.prismMix;
     material.uniforms.uScanProgress.value = lollipopState.scanlineProgress;
   });
 
