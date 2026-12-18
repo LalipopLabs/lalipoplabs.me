@@ -5,16 +5,39 @@ interface Props {
   id?: string;
   class?: string;
   label?: string;
+  /** Prefix for the inner path ids (outer, inner, ribs, stem) so multiple instances never collide. */
+  idPrefix?: string;
+  /** Emits data-draw-part="outer|inner|ribs|stem" on each path for DrawSVG timelines. */
+  drawParts?: boolean;
 }
 
-const { id, class: className = '', label } = Astro.props;
+const {
+  id,
+  class: className = '',
+  label,
+  idPrefix = '',
+  drawParts = true,
+} = Astro.props;
 
-const svgMarkup = wireframeSvgRaw
-  .replace('stroke="#FFFFFF"', 'stroke="currentColor"')
-  .replace(
-    '<svg ',
-    `<svg ${id ? `id="${id}" ` : ''}${label ? `role="img" aria-label="${label}" ` : ''}class="${className}" `,
+let svgMarkup = wireframeSvgRaw.replace('stroke="#FFFFFF"', 'stroke="currentColor"');
+
+if (drawParts) {
+  svgMarkup = svgMarkup.replace(
+    /<path id="(outer|inner|ribs|stem)"/g,
+    (_match, part: string) =>
+      `<path data-draw-part="${part}" id="${idPrefix ? `${idPrefix}-` : ''}${part}"`,
   );
+} else if (idPrefix) {
+  svgMarkup = svgMarkup.replace(
+    /<path id="(outer|inner|ribs|stem)"/g,
+    (_match, part: string) => `<path id="${idPrefix}-${part}"`,
+  );
+}
+
+svgMarkup = svgMarkup.replace(
+  '<svg ',
+  `<svg ${id ? `id="${id}" ` : ''}${label ? `role="img" aria-label="${label}" ` : ''}class="${className}" `,
+);
 ---
 
 <Fragment set:html={svgMarkup} />

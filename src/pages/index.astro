@@ -1,8 +1,17 @@
 ---
 import CtaButton from '../components/CtaButton.astro';
+import Footer from '../components/Footer.astro';
 import LollipopMount from '../components/LollipopMount.astro';
-import { HERO, SITE } from '../data/site';
+import ProductCard from '../components/ProductCard.astro';
+import RuleRow from '../components/RuleRow.astro';
+import WhatsNextCard from '../components/WhatsNextCard.astro';
+import { HERO, MANIFESTO, RULES, SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const manifestoWords = MANIFESTO.text.split(' ');
+const rulesTitleIndex = RULES.title.indexOf('native.');
+const rulesTitleLead = RULES.title.slice(0, rulesTitleIndex);
+const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
 ---
 
 <BaseLayout
@@ -59,45 +68,144 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
     </section>
 
-    <!-- Beat 01: Lightweight Scroll-Test Placeholder (Phase 2 verification only) -->
+    <!-- Beat 01: TabCrate + What's next (desktop: right lane, keeping the 3D crystal lane clear) -->
     <section
       id="tabcrate"
-      aria-label="TabCrate stage placeholder"
-      class="min-h-[140vh] scroll-mt-24 border-t border-white/[0.07] py-24 min-[900px]:py-32"
+      data-beat="01"
+      aria-label="Products"
+      class="relative scroll-mt-24 border-t border-white/[0.07] py-24 min-[900px]:py-32"
     >
-      <div class="min-[900px]:ml-auto min-[900px]:w-[52%]">
-        <div class="spotlight rounded-[28px] border border-white/[0.07] bg-obsidian-900/80 p-7 min-[900px]:p-9">
-          <div class="flex items-center justify-between gap-3">
-            <span
-              data-beat-scramble
-              data-scramble-text="01 // BEAT 01 · TABCRATE STAGE"
-              class="hud text-ice"
-            >
-              01 // BEAT 01 · TABCRATE STAGE
-            </span>
-            <span class="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-full border border-ice/25 bg-ice/[0.08] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ice">
-              <span class="h-1.5 w-1.5 rounded-full bg-ice" aria-hidden="true"></span>
-              ACCENT #82B4FF
-            </span>
-          </div>
+      <div
+        class="flex flex-col gap-6 min-[900px]:ml-auto min-[900px]:w-[66%] min-[900px]:gap-7 min-[1200px]:w-[60%]"
+      >
+        <ProductCard expanded={false} />
+        <WhatsNextCard />
+      </div>
+    </section>
 
-          <h2 class="mt-6 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[0.96] tracking-[-0.02em] text-paper">
-            Beat 01 scroll-test placeholder.
-          </h2>
+    <!-- Beat 02: Manifesto -->
+    <section
+      id="manifesto"
+      data-beat="02"
+      aria-labelledby="manifesto-heading"
+      class="relative flex min-h-[100svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] py-24 min-[900px]:py-32"
+    >
+      <!-- Subtle dark radial readability scrim over the fixed 3D canvas -->
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_100%_at_50%_50%,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.8)_52%,rgba(0,0,0,0.58)_100%)] min-[900px]:bg-[radial-gradient(115%_130%_at_78%_50%,rgba(0,0,0,0.95)_0%,rgba(0,0,0,0.86)_40%,rgba(0,0,0,0.42)_68%,rgba(0,0,0,0.08)_100%)]"
+        data-beat-scrim
+        aria-hidden="true"
+      ></div>
 
-          <p class="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-ash">
-            Phase 2 verification anchor for the Beat 00→01 lollipop glide, #82B4FF ice accent shift,
-            Lenis smooth scroll, and crystal opacity fade.
-          </p>
+      <div class="relative w-full min-[900px]:ml-auto min-[900px]:w-[60%]">
+        <div class="flex items-center gap-4">
+          <span class="hud shrink-0 text-dim">{MANIFESTO.kicker}</span>
+          <span class="h-px flex-1 bg-white/10" aria-hidden="true"></span>
+          <span class="hud shrink-0 text-dim">{MANIFESTO.meta}</span>
+        </div>
 
-          <div class="mt-8 flex flex-wrap items-center gap-3">
-            <CtaButton variant="secondary" href="#top">
-              <span>Back to top</span>
-              <span aria-hidden="true">↑</span>
-            </CtaButton>
-          </div>
+        <h2 id="manifesto-heading" data-manifesto-text class="mt-8 font-display text-[clamp(1.7rem,3.35vw,3.25rem)] font-semibold leading-[1.12] tracking-[-0.022em] text-paper">{manifestoWords.map((word, index) => <Fragment><span data-manifesto-word class="inline-block">{word}</span>{index < manifestoWords.length - 1 ? ' ' : ''}</Fragment>)}</h2>
+
+        <div class="mt-10 flex items-center gap-3 min-[900px]:mt-12">
+          <span class="h-px w-8 bg-white/25" aria-hidden="true"></span>
+          <span class="hud text-dim">LALIPOPLABS — STUDIO MANIFESTO</span>
         </div>
       </div>
     </section>
+
+    <!-- Beat 03: Operating Rules (sticky left column + scrolling rule rows) -->
+    <section
+      id="rules"
+      data-beat="03"
+      aria-labelledby="rules-heading"
+      class="relative scroll-mt-24 border-t border-white/[0.07] py-24 min-[900px]:py-32"
+    >
+      <!-- Left-weighted readability scrim over the fixed 3D canvas -->
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(110%_85%_at_50%_38%,rgba(0,0,0,0.9)_0%,rgba(0,0,0,0.76)_48%,rgba(0,0,0,0.52)_100%)] min-[900px]:bg-[radial-gradient(100%_85%_at_0%_42%,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.74)_40%,rgba(0,0,0,0.38)_72%,rgba(0,0,0,0.14)_100%)]"
+        data-rules-scrim
+        aria-hidden="true"
+      ></div>
+
+      <div
+        class="relative grid gap-12 min-[900px]:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] min-[900px]:gap-14 min-[1200px]:gap-20"
+      >
+        <!-- Sticky left column -->
+        <div class="min-[900px]:sticky min-[900px]:top-28 min-[900px]:self-start">
+          <p class="hud text-dim">{RULES.kicker}</p>
+          <h2
+            id="rules-heading"
+            class="mt-6 max-w-[11ch] font-display text-[clamp(2.4rem,4.2vw,4rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-paper"
+          >
+            {rulesTitleLead}<span class="text-chrome">{rulesTitleAccent}</span>
+          </h2>
+          <p class="mt-6 max-w-[34ch] text-[16px] leading-[1.65] text-ash min-[900px]:text-[17px]">
+            {RULES.subtitle}
+          </p>
+
+          <div class="mt-10 flex flex-wrap items-center gap-6 min-[900px]:mt-12">
+            <!-- 01 / 04 counter -->
+            <div
+              class="flex items-baseline gap-1.5 font-mono uppercase tracking-[0.08em]"
+              data-rules-counter
+            >
+              <span data-rules-current class="text-[13px] tabular-nums text-paper">01</span>
+              <span class="text-[11px] text-dim">/ 04</span>
+            </div>
+
+            <!-- Vertical progress rail -->
+            <div
+              class="relative h-16 w-px bg-white/[0.12]"
+              data-rules-progress
+              aria-hidden="true"
+            >
+              <span
+                data-rules-progress-fill
+                class="absolute left-1/2 top-0 h-1/4 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-paper to-frost"
+              ></span>
+            </div>
+
+            <!-- Geometric octagon accent (subtle logo nod, dial for active rule) -->
+            <svg
+              viewBox="0 0 64 64"
+              fill="none"
+              class="octagon-dial h-14 w-14 shrink-0 text-white/30"
+              data-rules-octagon
+              aria-hidden="true"
+            >
+              <path
+                d="M32 8.5L49.6 15.8L55.2 32L49.6 48.2L32 55.5L14.4 48.2L8.8 32L14.4 15.8Z"
+                stroke="currentColor"
+                stroke-width="1"
+              ></path>
+              <path
+                d="M32 20L41.5 32L32 44L22.5 32Z"
+                stroke="currentColor"
+                stroke-width="1"
+                opacity="0.65"
+              ></path>
+              <path
+                d="M32 32V55.5"
+                stroke="currentColor"
+                stroke-width="1"
+                opacity="0.4"
+              ></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Scrolling rule rows -->
+        <ol class="relative flex flex-col" data-rules-list>
+          {
+            RULES.items.map((item, index) => (
+              <RuleRow item={item} index={index} />
+            ))
+          }
+        </ol>
+      </div>
+    </section>
   </main>
+
+  <!-- Beat 04: Footer -->
+  <Footer />
 </BaseLayout>

@@ -1,0 +1,155 @@
+---
+import CtaButton from './CtaButton.astro';
+import LogoWireframe from './LogoWireframe.astro';
+import { WHATS_NEXT } from '../data/site';
+
+interface Props {
+  id?: string;
+  class?: string;
+}
+
+const { id = WHATS_NEXT.id, class: className = '' } = Astro.props;
+const card = WHATS_NEXT;
+---
+
+<article
+  id={id}
+  data-whats-next
+  class:list={[
+    'whats-next-card spotlight group relative scroll-mt-24 overflow-hidden rounded-[28px] border border-white/[0.07] bg-obsidian-900/90 backdrop-blur-[8px] transition-[border-color] duration-300 hover:border-white/[0.15]',
+    className,
+  ]}
+>
+  <!-- Top edge glint -->
+  <span
+    class="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+    aria-hidden="true"
+  ></span>
+
+  <div
+    class="relative grid gap-7 p-6 min-[560px]:p-8 min-[1000px]:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] min-[1000px]:items-stretch min-[1000px]:gap-8 min-[1200px]:p-10"
+  >
+    <!-- Copy column -->
+    <div class="flex min-w-0 flex-col justify-between gap-8">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="hud text-dim">{card.kicker}</span>
+          <span
+            class="inline-flex shrink-0 items-center gap-2 rounded-full border border-dashed border-white/[0.16] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ash"
+          >
+            <span class="h-1.5 w-1.5 rounded-full border border-ash" aria-hidden="true"></span>
+            {card.status}
+          </span>
+        </div>
+
+        <h2
+          class="mt-5 font-display text-[clamp(2.1rem,3.3vw,3.2rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-paper"
+        >
+          {card.title}
+        </h2>
+
+        <p class="mt-4 max-w-[46ch] text-[15px] leading-[1.62] text-ash">
+          {card.teaser}
+        </p>
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <CtaButton
+            variant="secondary"
+            copyValue={card.cta.copyValue}
+            copyLabel={card.cta.copyLabel}
+          >
+            <span>{card.cta.label}</span>{' '}<span aria-hidden="true">{card.cta.arrow}</span>
+          </CtaButton>
+          <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
+            Click to copy · no mail client
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashed hatch frame -->
+    <div
+      class="hatch relative flex min-h-[230px] min-w-0 items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-white/[0.14] bg-void/55 p-5 transition-colors duration-300 group-hover:border-white/[0.24] min-[1000px]:min-h-[260px]"
+      data-whats-next-frame
+    >
+      <!-- Corner ticks -->
+      <span class="pointer-events-none absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-white/25" aria-hidden="true"></span>
+      <span class="pointer-events-none absolute right-3 top-3 h-2.5 w-2.5 border-r border-t border-white/25" aria-hidden="true"></span>
+      <span class="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-white/25" aria-hidden="true"></span>
+      <span class="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-white/25" aria-hidden="true"></span>
+
+      <!-- Faint center guide -->
+      <span
+        class="pointer-events-none absolute left-1/2 top-1/2 h-px w-[130%] -translate-x-1/2 -translate-y-1/2 bg-white/[0.045]"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="pointer-events-none absolute left-1/2 top-1/2 h-[130%] w-px -translate-x-1/2 -translate-y-1/2 bg-white/[0.045]"
+        aria-hidden="true"
+      ></span>
+
+      <!-- One-shot shimmer sweep (CSS hover + Phase 3B hook) -->
+      <span
+        class="wn-shimmer pointer-events-none absolute inset-y-0 left-0 w-2/3"
+        data-whats-next-shimmer
+        aria-hidden="true"
+      ></span>
+
+      <!-- Inline wireframe mark (prefixed ids: wn-outer, wn-inner, wn-ribs, wn-stem) -->
+      <div
+        class="relative text-paper/70 transition-colors duration-300 group-hover:text-paper"
+        data-whats-next-mark
+      >
+        <LogoWireframe
+          idPrefix="wn"
+          class="h-[200px] w-auto min-[1000px]:h-[210px] min-[1200px]:h-[236px]"
+        />
+      </div>
+
+      <span
+        class="pointer-events-none absolute bottom-3.5 left-4 font-mono text-[9.5px] uppercase tracking-[0.1em] text-dim"
+      >
+        {card.frameCaption}
+      </span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .wn-shimmer {
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgba(220, 235, 255, 0.08) 30%,
+      rgba(255, 255, 255, 0.24) 50%,
+      rgba(220, 235, 255, 0.08) 70%,
+      transparent 100%
+    );
+    transform: translateX(-130%) skewX(-14deg);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .whats-next-card:hover .wn-shimmer,
+    .whats-next-card:focus-within .wn-shimmer {
+      animation: wn-sweep 1s cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+  }
+
+  @keyframes wn-sweep {
+    0% {
+      transform: translateX(-130%) skewX(-14deg);
+      opacity: 0;
+    }
+    14% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(260%) skewX(-14deg);
+      opacity: 0;
+    }
+  }
+</style>
