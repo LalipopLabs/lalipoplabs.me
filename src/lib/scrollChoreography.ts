@@ -105,6 +105,9 @@ export function initScrollChoreography(): () => void {
   const whatsNext = document.querySelector<HTMLElement>('[data-whats-next]');
   const manifesto = document.getElementById('manifesto');
   const manifestoWords = document.querySelectorAll<HTMLElement>('[data-manifesto-word]');
+  const manifestoRoseWords = Array.from(manifestoWords).filter(
+    (el) => el.dataset.accent === 'rose',
+  );
   const rules = document.getElementById('rules');
   const rulesList = document.querySelector<HTMLElement>('[data-rules-list]');
   const rulesCurrent = document.querySelector<HTMLElement>('[data-rules-current]');
@@ -121,6 +124,9 @@ export function initScrollChoreography(): () => void {
   if (reduced) {
     if (manifestoWords.length) {
       gsap.set(manifestoWords, { opacity: 1 });
+    }
+    if (manifestoRoseWords.length) {
+      gsap.set(manifestoRoseWords, { color: '#f472b6' });
     }
     if (rulesProgressFill) {
       gsap.set(rulesProgressFill, { height: '100%', scaleY: 1, transformOrigin: 'top center' });
@@ -255,13 +261,15 @@ export function initScrollChoreography(): () => void {
   // Beat 02: Flake-Style Unpinned Manifesto Word-by-Word Luminance Scrub
   // ---------------------------------------------------------------------------
   if (manifesto && manifestoWords.length) {
-    gsap.set(manifestoWords, { opacity: 0.2 });
+    gsap.set(manifestoWords, { opacity: 0.2, color: '#ffffff' });
 
     const manTween = gsap.fromTo(
       manifestoWords,
-      { opacity: 0.2 },
+      { opacity: 0.2, color: '#ffffff' },
       {
         opacity: 1,
+        color: (_index: number, target: HTMLElement) =>
+          target.dataset.accent === 'rose' ? '#f472b6' : '#ffffff',
         stagger: 0.03,
         duration: 0.25,
         ease: 'power1.out',

@@ -298,6 +298,11 @@
   color: rgba(255, 255, 255, 0.28);
 }
 
+/* Manifesto final-phrase rose highlight (lit & reduced-motion state) */
+[data-manifesto-word][data-accent="rose"] {
+  color: #f472b6;
+}
+
 /* ---------------------------------------------------------------------------
    Lollipop stage
 

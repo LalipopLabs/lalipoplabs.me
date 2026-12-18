@@ -137,7 +137,7 @@ export const WHATS_NEXT = {
 
 export const MANIFESTO = {
   kicker: '03 // MANIFESTO',
-  text: "Software asks for nothing you didn't offer: no accounts, no telemetry, no dark patterns. Just quiet, local-first tools engineered to feel native and respect your attention.",
+  text: 'Most software wraps simple tools in login walls, trackers, and bloat. We strip the wrapper. Fast, local utilities built straight to the core — nothing sugarcoated.',
 } as const;
 
 export type RuleIcon = 'tray' | 'shield' | 'nodes' | 'diamond';
