@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaButton from '../components/CtaButton.astro';
+import Footer from '../components/Footer.astro';
+import LogoWireframe from '../components/LogoWireframe.astro';
+---
+
+<BaseLayout
+  title="404 — LalipopLabs"
+  description="Page not found — LalipopLabs."
+  canonicalPath="/404.html"
+  page="404"
+  noindex={true}
+>
+  <main
+    id="main-content"
+    class="relative z-10 mx-auto flex min-h-[74svh] max-w-[1280px] flex-col items-center justify-center px-6 pb-16 pt-28 text-center min-[900px]:px-10 min-[900px]:pt-32"
+  >
+    <LogoWireframe
+      idPrefix="nf-"
+      class="h-[170px] w-auto text-white/70 min-[900px]:h-[220px]"
+    />
+
+    <p class="hud mt-10 text-dim">404 // NOT FOUND</p>
+    <h1
+      class="mt-4 font-display text-[clamp(2.2rem,4.6vw,4.2rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-paper"
+    >
+      Nothing here.
+    </h1>
+    <p class="mt-4 max-w-[38ch] text-[15.5px] leading-[1.65] text-ash">
+      This route was never built, or it was retired on purpose.
+    </p>
+
+    <div class="mt-8">
+      <CtaButton variant="secondary" href="/">
+        <span>Back to Studio</span>
+        <span aria-hidden="true">→</span>
+      </CtaButton>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

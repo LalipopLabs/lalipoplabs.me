@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site';
+
+const email = SITE.email;
+const copyLabel = `Copied ${email}`;
+
+const milestones = [
+  '2026.12 // TabCrate v1.2.0 shipped',
+  '2026.12 // OAuth brand verification cleared',
+  '2026.12 // lalipoplabs.me launched',
+];
+---
+
+<BaseLayout
+  title="About — LalipopLabs"
+  description="About LalipopLabs: an independent, deliberately small software studio building local-first tools by celeste."
+  canonicalPath="/about/"
+  page="about"
+>
+  <main id="main-content" class="relative z-10 mx-auto max-w-[1280px] px-6 pt-32 min-[900px]:px-10 min-[900px]:pt-40">
+    <header class="max-w-[880px]">
+      <p class="hud text-dim">ABOUT // LALIPOPLABS</p>
+      <h1
+        class="mt-7 font-display text-[clamp(2.5rem,5.6vw,5.2rem)] font-semibold leading-[0.92] tracking-[-0.03em] text-paper"
+      >
+        An independent studio, kept <span class="text-chrome">deliberately small.</span>
+      </h1>
+    </header>
+
+    <div class="mt-14 grid gap-12 min-[1000px]:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] min-[1000px]:items-start min-[1000px]:gap-16">
+      <div class="flex max-w-[64ch] flex-col gap-6 text-[16px] leading-[1.7] text-ash min-[900px]:text-[17px]">
+        <p>
+          LalipopLabs exists because most software asks for too much and gives back too little. The studio is a deliberate counterweight: fewer products, shorter release notes, and tools that open fast and stay out of the way.
+        </p>
+        <p>
+          Every tool here follows one standard — local-first, zero bloat, zero telemetry. Your data stays on your device unless you explicitly opt in to sync, and nothing phones home when you close the tab.
+        </p>
+        <p>
+          It is built and maintained independently by celeste, who writes the code, ships the releases, and answers the email. No roadmap theater, no growth team — just tools that earn their place.
+        </p>
+      </div>
+
+      <aside aria-label="Studio log" class="min-w-0">
+        <div
+          class="overflow-hidden rounded-[20px] border border-white/[0.09] bg-obsidian-900/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_24px_70px_rgba(0,0,0,0.5)]"
+        >
+          <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
+            <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
+              lalipoplabs.log
+            </span>
+            <span class="flex items-center gap-1.5" aria-hidden="true">
+              <span class="h-1.5 w-1.5 rounded-full bg-white/20"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-white/20"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-white/20"></span>
+            </span>
+          </div>
+          <ol class="flex flex-col gap-1.5 px-5 py-4 font-mono text-[11.5px] leading-[1.7] tracking-[0.02em] text-ash min-[520px]:text-[12px]">
+            {
+              milestones.map((line) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="select-none text-dim" aria-hidden="true">&gt;</span>
+                  <span>{line}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </aside>
+    </div>
+
+    <section aria-label="Contact" class="mt-20 border-t border-white/[0.07] pt-10 min-[900px]:mt-28">
+      <p class="hud text-dim">// SAY HELLO</p>
+      <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-3">
+        <button
+          type="button"
+          data-copy={email}
+          data-copy-label={copyLabel}
+          aria-label={`Copy email address ${email}`}
+          class="group inline-flex max-w-full items-center gap-3 text-left font-display text-[clamp(1.35rem,4.1vw,3.1rem)] font-semibold leading-none tracking-[-0.03em] text-paper transition-colors duration-200 hover:text-zinc-300"
+        >
+          <span
+            class="whitespace-nowrap decoration-white/30 decoration-[1.5px] underline-offset-[12px] transition-[text-decoration-line] duration-200 group-hover:underline"
+          >
+            {email}
+          </span>
+          <span
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.02] text-dim transition-colors duration-200 group-hover:border-white/[0.3] group-hover:bg-white/[0.06] group-hover:text-paper"
+            aria-hidden="true"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <rect
+                x="4.8"
+                y="4.8"
+                width="6.9"
+                height="6.9"
+                rx="1.6"
+                stroke="currentColor"
+                stroke-width="1.1"
+              ></rect>
+              <path
+                d="M9.2 4.8V3.8C9.2 3.08 8.62 2.5 7.9 2.5H3.8C3.08 2.5 2.5 3.08 2.5 3.8V7.9C2.5 8.62 3.08 9.2 3.8 9.2H4.8"
+                stroke="currentColor"
+                stroke-width="1.1"
+              ></path>
+            </svg>
+          </span>
+        </button>
+
+        <a
+          href={`mailto:${email}`}
+          aria-label={`Email ${email} in your mail client`}
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.02] text-ash transition-colors duration-200 hover:border-white/[0.28] hover:bg-white/[0.06] hover:text-paper"
+        >
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M4.2 11.8L11.8 4.2M5.8 4.2H11.8V10.2"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <Footer showContact={false} />
+</BaseLayout>

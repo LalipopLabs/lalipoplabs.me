@@ -35,6 +35,7 @@ export const NAV = {
     },
   ] satisfies NavProduct[],
   links: [
+    { label: 'Projects', href: '/projects', external: false },
     { label: 'About', href: '/about', external: false },
     { label: 'GitHub', href: SITE.githubUrl, external: true },
   ],

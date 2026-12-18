@@ -1,6 +1,12 @@
 ---
 import { FOOTER_LINKS, SITE } from '../data/site';
 
+interface Props {
+  showContact?: boolean;
+}
+
+const { showContact = true } = Astro.props;
+
 const email = FOOTER_LINKS.email;
 const copyLabel = `Copied ${email}`;
 const wordmark = SITE.name.toUpperCase();
@@ -24,9 +30,15 @@ const wordmark = SITE.name.toUpperCase();
 
   <div class="relative mx-auto max-w-[1280px] px-6 pt-20 min-[900px]:px-10 min-[900px]:pt-24">
     <div
-      class="grid gap-12 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] min-[900px]:items-start min-[900px]:gap-10"
+      class:list={[
+        'gap-12 min-[900px]:gap-10',
+        showContact
+          ? 'grid min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] min-[900px]:items-start'
+          : 'flex flex-col min-[900px]:flex-row min-[900px]:justify-end',
+      ]}
     >
       <!-- Email cluster -->
+      {showContact && (
       <div class="min-w-0">
         <p class="hud text-dim">// SAY HELLO</p>
         <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-3">
@@ -87,6 +99,7 @@ const wordmark = SITE.name.toUpperCase();
           </a>
         </div>
       </div>
+      )}
 
       <!-- Link columns -->
       <div class="grid grid-cols-2 gap-8 min-[900px]:justify-self-end min-[900px]:gap-16">

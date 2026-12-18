@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+import ProductCard from '../components/ProductCard.astro';
+import WhatsNextCard from '../components/WhatsNextCard.astro';
+
+const specs = [
+  { label: 'Manifest', value: 'Manifest V3' },
+  { label: 'Storage', value: 'Local-first storage' },
+  { label: 'Import', value: 'Toby JSON importer' },
+  { label: 'Sync', value: 'Optional · drive.appdata' },
+];
+---
+
+<BaseLayout
+  title="Projects — LalipopLabs"
+  description="Projects by LalipopLabs: a small catalog of local-first, zero-telemetry browser tools led by TabCrate."
+  canonicalPath="/projects/"
+  page="projects"
+>
+  <main id="main-content" class="relative z-10 mx-auto max-w-[1280px] px-6 pt-32 min-[900px]:px-10 min-[900px]:pt-40">
+    <header class="max-w-[780px]">
+      <p class="hud text-dim">PROJECTS · 01 LIVE · 01 IN THE WORKS</p>
+      <h1
+        class="mt-7 font-display text-[clamp(2.6rem,6vw,5.6rem)] font-semibold leading-[0.9] tracking-[-0.03em] text-paper"
+      >
+        Small catalog. <span class="text-chrome">Sharp tools.</span>
+      </h1>
+      <p class="mt-6 max-w-[52ch] text-[16px] leading-[1.65] text-ash min-[900px]:text-[18px]">
+        We build fewer things and finish every one properly — local-first, fast, and free of browser bloat.
+      </p>
+    </header>
+
+    <section aria-label="TabCrate" class="mt-14 min-[900px]:mt-20">
+      <ProductCard expanded={true} id="tabcrate" />
+    </section>
+
+    <section aria-label="TabCrate architecture and specs" class="mt-6">
+      <dl
+        class="grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-white/[0.07] bg-white/[0.07] min-[900px]:grid-cols-4"
+      >
+        {
+          specs.map((spec) => (
+            <div class="bg-obsidian-900 p-5 min-[900px]:p-6">
+              <dt class="hud text-dim">{spec.label}</dt>
+              <dd class="mt-2 font-mono text-[12.5px] uppercase tracking-[0.04em] text-paper">
+                {spec.value}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-label="What's next" class="mt-8 min-[900px]:mt-10">
+      <WhatsNextCard id="whats-next" />
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
