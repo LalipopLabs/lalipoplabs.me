@@ -15,8 +15,8 @@ const { expanded = false, id, class: className = '' } = Astro.props;
 const product = PRODUCTS.tabcrate;
 const { links } = product;
 const secondaryLinks = expanded
-  ? [links.github, links.changelog, links.privacy]
-  : [links.github];
+  ? [links.gitlab, links.changelog, links.privacy]
+  : [links.gitlab];
 const [pitchBefore, pitchAfter] = product.pitch.split(product.pitchCode);
 ---
 
