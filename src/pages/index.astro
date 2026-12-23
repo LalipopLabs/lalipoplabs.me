@@ -6,7 +6,7 @@ import LollipopMount from '../components/LollipopMount.astro';
 import ProductCard from '../components/ProductCard.astro';
 import RuleRow from '../components/RuleRow.astro';
 import WhatsNextCard from '../components/WhatsNextCard.astro';
-import { HERO, MANIFESTO, RULES, SITE } from '../data/site';
+import { CONTACT, HERO, MANIFESTO, RULES, SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const projects = (await getCollection('projects')).sort(
@@ -90,7 +90,7 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
         data-beat="01"
         data-product-accent={flagshipProject?.data.accent ?? '#82B4FF'}
         aria-label="Products"
-        class="relative scroll-mt-24 border-t border-white/[0.07] py-20 min-[900px]:py-28"
+        class="relative scroll-mt-24 border-t border-white/[0.07] py-20 min-[900px]:pb-28 min-[900px]:pt-[19.5rem]"
       >
         <div
           class="flex flex-col gap-5 min-[900px]:ml-auto min-[900px]:w-[58%] min-[900px]:max-w-[780px] min-[1200px]:w-[57%]"
@@ -126,7 +126,7 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
     </div>
 
     <!-- Beat 03: Dual-Theme Rules Stage (Dark 0→50% → Paper Light 50→100% via frosted-veil wipe) -->
-    <div id="rules-pin-wrap" class="relative z-10 w-full bg-[#000000]">
+    <div id="rules-pin-wrap" class="relative z-10 w-full">
       <section
         id="rules"
         data-beat="03"
@@ -212,8 +212,96 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
         ></div>
       </section>
     </div>
+
+    <!-- Beat 04: Minimal Centered Contact Stage (dual-theme seamless with #rules & #footer) -->
+    <section
+      id="contact"
+      data-beat="04"
+      data-contact-theme="light"
+      aria-labelledby="contact-heading"
+      class="contact-section relative z-10 flex min-h-[62svh] w-full scroll-mt-24 items-center justify-center px-6 py-28 md:py-36 min-[900px]:px-10"
+    >
+      <div class="mx-auto flex w-full max-w-[680px] flex-col items-center text-center">
+        <p class="contact-eyebrow font-mono text-[11px] uppercase tracking-[0.12em]">
+          {CONTACT.kicker}
+        </p>
+
+        <h2
+          id="contact-heading"
+          class="contact-heading mt-4 font-display text-[clamp(2.6rem,5.4vw,4.9rem)] font-semibold leading-[0.95] tracking-[-0.03em]"
+        >
+          {CONTACT.title}
+        </h2>
+
+        <p class="contact-body mt-5 max-w-[36ch] text-[15.5px] leading-[1.6] min-[900px]:text-[16.5px]">
+          {CONTACT.body}
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={`mailto:${CONTACT.email}`}
+            data-contact-mailto
+            class="contact-cta-pill group inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-[14.5px] font-semibold tracking-[-0.01em] hover:-translate-y-0.5"
+          >
+            <span>{CONTACT.email}</span>
+            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+          </a>
+
+          <button
+            type="button"
+            data-copy={CONTACT.email}
+            data-copy-label={`Copied ${CONTACT.email}`}
+            data-copied="false"
+            data-contact-copy
+            aria-label={`Copy email address ${CONTACT.email}`}
+            title={`Copy ${CONTACT.email}`}
+            class="contact-copy-btn relative inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full border hover:-translate-y-0.5"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 14 14"
+              fill="none"
+              aria-hidden="true"
+              class="contact-copy-icon"
+            >
+              <rect
+                x="4.8"
+                y="4.8"
+                width="6.9"
+                height="6.9"
+                rx="1.6"
+                stroke="currentColor"
+                stroke-width="1.2"
+              ></rect>
+              <path
+                d="M9.2 4.8V3.8C9.2 3.08 8.62 2.5 7.9 2.5H3.8C3.08 2.5 2.5 3.08 2.5 3.8V7.9C2.5 8.62 3.08 9.2 3.8 9.2H4.8"
+                stroke="currentColor"
+                stroke-width="1.2"
+              ></path>
+            </svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              class="contact-check-icon absolute"
+            >
+              <path
+                d="M3.2 8.4L6.4 11.6L12.8 4.8"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Beat 04: Footer (obsidian dark) -->
+  <!-- Beat 05: Footer (seamless dark chapter beneath #contact) -->
   <Footer flushTop={true} />
 </BaseLayout>

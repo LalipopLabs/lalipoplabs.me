@@ -55,15 +55,17 @@ export const pointerState = {
   active: false,
 };
 
+export type SiteTheme = 'dark' | 'light';
+
 /**
- * Shared wipe-pin navigation sync state.
- * `nav.ts` reads this to flip data-nav-theme at wipeProgress >= 0.50 during the pin.
+ * Shared global theme sync state.
+ * `scrollChoreography.ts` drives `theme` as the single source of truth on the homepage;
+ * `nav.ts` reads it silently for `data-nav-theme` without altering navbar visibility.
  */
 export const wipeNavState = {
+  theme: 'dark' as SiteTheme,
   pinActive: false,
-  pinApproach: false,
   wipeProgress: 0,
-  wipeEndY: null as number | null,
 };
 
 type WipeNavListener = () => void;
@@ -89,9 +91,8 @@ export function snapLollipopToTarget(): void {
 export function resetLollipopState(): void {
   Object.assign(lollipopTarget, LOLLIPOP_DEFAULTS);
   Object.assign(lollipopState, LOLLIPOP_DEFAULTS);
+  wipeNavState.theme = 'dark';
   wipeNavState.pinActive = false;
-  wipeNavState.pinApproach = false;
   wipeNavState.wipeProgress = 0;
-  wipeNavState.wipeEndY = null;
   notifyWipeNav();
 }

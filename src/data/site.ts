@@ -95,12 +95,20 @@ export const RULES = {
   ] satisfies RuleItem[],
 } as const;
 
+export const CONTACT = {
+  kicker: '04 // CONTACT',
+  title: 'Say hello.',
+  body: 'Questions, bug reports, or ideas. Every email is read directly by the builder.',
+  email: SITE.email,
+} as const;
+
 export interface FooterColumn {
   title: string;
   links: ReadonlyArray<{ label: string; href: string; external: boolean }>;
 }
 
 export const FOOTER_LINKS = {
+  studioNote: 'Independent software studio. Local-first tools, nothing sugarcoated.',
   columns: [
     {
       title: 'Products',
@@ -116,6 +124,7 @@ export const FOOTER_LINKS = {
       links: [
         { label: 'Manifesto', href: '/#manifesto', external: false },
         { label: 'Rules', href: '/#rules', external: false },
+        { label: 'Contact', href: '/#contact', external: false },
         { label: 'About', href: '/about', external: false },
         { label: 'GitLab', href: SITE.gitlabUrl, external: true },
       ],

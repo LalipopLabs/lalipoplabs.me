@@ -26,73 +26,27 @@ export function initNav(): () => void {
 
   if (header) {
     let lastY = window.scrollY;
-    let currentScrollY = window.scrollY;
     const lightBand = document.getElementById('rules');
-    const NAV_PROBE_Y = 48;
-    const POST_PIN_GRACE_PX = 200;
+    const TOP_VISIBLE_Y = 40;
+    const SCROLL_DEADZONE_PX = 12;
 
-    const isInPostPinGrace = (y: number) =>
-      wipeNavState.wipeEndY !== null &&
-      y >= wipeNavState.wipeEndY &&
-      y <= wipeNavState.wipeEndY + POST_PIN_GRACE_PX;
-
+    // Silently synchronize navbar theme with the global site theme — never force visibility.
     const updateNavTheme = () => {
-      if (!lightBand) {
-        if (header.dataset.navTheme !== 'dark') {
-          header.dataset.navTheme = 'dark';
-        }
-        return;
-      }
-
-      // During the desktop #rules wipe pin, flip cleanly right as wipeProgress crosses 0.50
-      if (wipeNavState.pinActive) {
-        const nextTheme = wipeNavState.wipeProgress >= 0.5 ? 'light' : 'dark';
-        if (header.dataset.navTheme !== nextTheme) {
-          header.dataset.navTheme = nextTheme;
-        }
-        setHeaderHidden(false);
-        return;
-      }
-
-      // Gently reveal navbar just before the wipe pin engages
-      if (wipeNavState.pinApproach) {
-        if (header.dataset.navTheme !== 'dark') {
-          header.dataset.navTheme = 'dark';
-        }
-        setHeaderHidden(false);
-        return;
-      }
-
-      const rect = lightBand.getBoundingClientRect();
-      const isOverLight = rect.top <= NAV_PROBE_Y && rect.bottom > NAV_PROBE_Y;
-      const nextTheme = isOverLight ? 'light' : 'dark';
+      const nextTheme = lightBand ? wipeNavState.theme : 'dark';
       if (header.dataset.navTheme !== nextTheme) {
         header.dataset.navTheme = nextTheme;
-      }
-
-      // Keep frosted light navbar calmly visible during the post-pin grace window
-      if (isInPostPinGrace(currentScrollY)) {
-        setHeaderHidden(false);
       }
     };
 
     const handleScroll = (currentY = window.scrollY) => {
-      currentScrollY = currentY;
       updateNavTheme();
-      if (
-        currentY < 80 ||
-        dropdownOpen ||
-        drawerOpen ||
-        wipeNavState.pinActive ||
-        wipeNavState.pinApproach ||
-        isInPostPinGrace(currentY)
-      ) {
+      if (currentY <= TOP_VISIBLE_Y || dropdownOpen || drawerOpen) {
         setHeaderHidden(false);
         lastY = currentY;
         return;
       }
       const delta = currentY - lastY;
-      if (Math.abs(delta) < 8) return;
+      if (Math.abs(delta) < SCROLL_DEADZONE_PX) return;
       setHeaderHidden(delta > 0);
       lastY = currentY;
     };

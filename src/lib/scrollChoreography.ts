@@ -1,6 +1,7 @@
 import { getLenis } from './lenis';
 import {
   type LollipopState,
+  type SiteTheme,
   lollipopState,
   lollipopTarget,
   notifyWipeNav,
@@ -24,6 +25,13 @@ type LollipopPose = Omit<
 
 const CAMERA_Z = 7.2;
 const CAMERA_FOV_DEG = 36;
+const HERO_HEAD_LOCAL_TOP_Y = 1.6104; // HEAD_CENTER_Y (0.86) + HEAD_RADIUS * 1.003 (0.7504)
+const HERO_HEAD_PERSP_PAD = 0.08; // perspective tangent + idle bob safety pad in world units
+const HERO_CROSS_LIFT_Y = 0.34; // high-arc upward lift (world units) so stick tip clears TabCrate top border
+const HERO_CROSS_SCALE = 0.9; // subtle temporary scale breath mid-crossover (0.90–0.92)
+const HERO_CROSS_BANK_Z = -0.105; // ~6° graceful Z-axis bank sweeping stick left past TabCrate, leveling to 0°
+const CONTACT_FLIP_DOWN_RATIO = 0.55; // light -> dark when scrolling down past 55% vh
+const CONTACT_FLIP_UP_RATIO = 0.72; // dark -> light only when scrolling back up past 72% vh
 const WIPE_SCREEN_START = 0.04;
 const WIPE_SCREEN_CENTER = 0.5;
 const WIPE_SCREEN_END = 1.12;
@@ -31,7 +39,6 @@ const WIPE_BASE_ROT_Y = Math.PI * 2; // neutral clean front-facing start before 
 const WIPE_SCALE = 1.2; // tall wiper blade reaching cleanly to the bottom edge
 const WIPE_POS_Y = -0.4; // balanced beneath navbar pill with full bottom reach
 const WIPE_PIN_VH = 1.18; // snappy 118vh pin budget (inside 110vh–125vh)
-const NAV_APPROACH_PX = 160; // reveal navbar gently before wipe pin engages
 
 function clamp01(v: number): number {
   return Math.min(1, Math.max(0, v));
@@ -72,6 +79,10 @@ function getVisibleWidthAtZ(z = 0): number {
 
 function screenXToWorldX(screenX: number, z = 0): number {
   return (screenX - 0.5) * getVisibleWidthAtZ(z);
+}
+
+function worldYToScreenY(worldY: number, vh: number, z = 0): number {
+  return vh * 0.5 - (worldY / getVisibleHeightAtZ(z)) * vh;
 }
 
 function lerpPose(a: LollipopPose, b: LollipopPose, t: number, posXT = t): void {
@@ -240,6 +251,7 @@ export function initScrollChoreography(): () => void {
     });
   }
 
+  const heroCtaRow = document.querySelector<HTMLElement>('#hero [data-hero-fade]:has(a)');
   const productCard = document.querySelector<HTMLElement>('[data-product-card]');
   const whatsNext = document.querySelector<HTMLElement>('[data-whats-next]');
   const manifesto = document.getElementById('manifesto');
@@ -254,12 +266,77 @@ export function initScrollChoreography(): () => void {
   const rulesCurrent = document.querySelector<HTMLElement>('[data-rules-current]');
   const rulesProgressFill = document.querySelector<HTMLElement>('[data-rules-progress-fill]');
   const ruleRows = document.querySelectorAll<HTMLElement>('[data-rule-row]');
+  const contact = document.getElementById('contact');
   const footer = document.querySelector<HTMLElement>('[data-footer]');
   const wordmark = document.querySelector<HTMLElement>('[data-wordmark]');
   const wordmarkRect = document.querySelector<SVGRectElement>('[data-wordmark-rect]');
 
+  let isContactDark = false;
+  const evaluateContactDark = (): boolean => {
+    if (!contact) return false;
+    const top = contact.getBoundingClientRect().top;
+    const vh = Math.max(1, window.innerHeight);
+    if (!isContactDark && top <= vh * CONTACT_FLIP_DOWN_RATIO) {
+      isContactDark = true;
+    } else if (isContactDark && top >= vh * CONTACT_FLIP_UP_RATIO) {
+      isContactDark = false;
+    }
+    return isContactDark;
+  };
+
+  // Unified global theme writer for html/body, #rules, #contact, #footer, and silent <nav> sync.
+  const applyGlobalTheme = (
+    pageTheme: SiteTheme,
+    surfaceTheme: SiteTheme = pageTheme,
+    transitionMode: 'studio' | 'wipe' = 'studio',
+  ) => {
+    const root = document.documentElement;
+    if (root.dataset.themeTransition !== transitionMode) {
+      root.dataset.themeTransition = transitionMode;
+    }
+    if (root.dataset.siteTheme !== pageTheme) {
+      root.dataset.siteTheme = pageTheme;
+    }
+    if (rules && rules.dataset.rulesTheme !== surfaceTheme) {
+      rules.dataset.rulesTheme = surfaceTheme;
+    }
+    if (contact && contact.dataset.contactTheme !== surfaceTheme) {
+      contact.dataset.contactTheme = surfaceTheme;
+    }
+    if (footer && footer.dataset.footerTheme !== surfaceTheme) {
+      footer.dataset.footerTheme = surfaceTheme;
+    }
+    if (wipeNavState.theme !== pageTheme) {
+      wipeNavState.theme = pageTheme;
+      notifyWipeNav();
+    }
+  };
+
+  const attachStaticContactFlipSync = (): (() => void) => {
+    const sync = () => {
+      if (evaluateContactDark()) {
+        applyGlobalTheme('dark', 'dark', 'studio');
+        return;
+      }
+      const inRulesZone = rules ? rules.getBoundingClientRect().top <= 48 : false;
+      applyGlobalTheme(inRulesZone ? 'light' : 'dark', 'light', 'studio');
+    };
+    const lenis = getLenis();
+    lenis?.on('scroll', sync);
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    sync();
+    return () => {
+      lenis?.off('scroll', sync);
+      window.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+      document.documentElement.dataset.siteTheme = 'dark';
+      document.documentElement.dataset.themeTransition = 'studio';
+    };
+  };
+
   // ---------------------------------------------------------------------------
-  // Reduced-motion static final states
+  // Reduced-motion static final states (still runs seamless footer flip)
   // ---------------------------------------------------------------------------
   if (reduced) {
     if (manifestoWords.length) {
@@ -274,6 +351,7 @@ export function initScrollChoreography(): () => void {
     if (wordmarkRect) {
       wordmarkRect.setAttribute('width', '1200');
     }
+    cleanups.push(attachStaticContactFlipSync());
     return () => {
       setLollipopLayer(false);
       for (const fn of cleanups) fn();
@@ -465,7 +543,7 @@ export function initScrollChoreography(): () => void {
           posZ: 0.02,
           rotX: 0.1,
           rotY: Math.PI * 0.44,
-          rotZ: -0.06,
+          rotZ: 0,
           scale: wide ? 0.94 : 0.72,
           glassOpacity: 0.98,
           wireOpacity: 0.3,
@@ -544,29 +622,32 @@ export function initScrollChoreography(): () => void {
 
     const anchors = {
       y0: 0,
-      y1A: 1,
-      y1B: 2,
-      y2Mid: 3,
-      y2End: 4,
-      wipeStart: 5,
-      wipeEnd: 6,
-      liftStart: 7,
+      arcStart: 0,
+      crossStart: 1,
+      crossEnd: 2,
+      y1A: 3,
+      y1B: 4,
+      y2Mid: 5,
+      y2End: 6,
+      wipeStart: 7,
+      wipeEnd: 8,
+      liftStart: 9,
     };
 
     let poses = getPoses();
+    let crossLiftY = HERO_CROSS_LIFT_Y;
+    let crossScale = HERO_CROSS_SCALE;
+    let crossBankZ = HERO_CROSS_BANK_Z;
     let wipePinTrigger: ScrollTrigger | null = null;
     let masterTrigger: ScrollTrigger | null = null;
 
-    const applyRulesVeil = (progress: number, isBefore: boolean) => {
+    const applyRulesVeil = (progress: number, isBefore: boolean): SiteTheme => {
       const p = clamp01(progress);
       const isLight = p >= 0.5;
-      const nextTheme = isLight ? 'light' : 'dark';
+      const wipeTheme: SiteTheme = isLight ? 'light' : 'dark';
 
-      if (rules.dataset.rulesTheme !== nextTheme) {
-        rules.dataset.rulesTheme = nextTheme;
-      }
-      if (rulesMist && rulesMist.dataset.wipePhase !== nextTheme) {
-        rulesMist.dataset.wipePhase = nextTheme;
+      if (rulesMist && rulesMist.dataset.wipePhase !== wipeTheme) {
+        rulesMist.dataset.wipePhase = wipeTheme;
       }
 
       if (isBefore) {
@@ -575,7 +656,7 @@ export function initScrollChoreography(): () => void {
         rules.style.setProperty('--wipe-mist-opacity', '1');
         rules.style.setProperty('--wipe-shimmer-opacity', '0');
         rules.dataset.wipeDone = 'false';
-        return;
+        return 'dark';
       }
 
       const screenX = wipeProgressToScreenX(p);
@@ -594,6 +675,8 @@ export function initScrollChoreography(): () => void {
       if (rules.dataset.wipeDone !== done) {
         rules.dataset.wipeDone = done;
       }
+
+      return wipeTheme;
     };
 
     const syncPinSpacerHeight = () => {
@@ -619,53 +702,95 @@ export function initScrollChoreography(): () => void {
       const docBottom = (el: Element | null, fallback: number) =>
         el ? el.getBoundingClientRect().bottom + sy : fallback;
 
-      const pcTop = docTop(productCard, vh * 1.1);
+      // Use offsetTop relative to #hero / #tabcrate so entrance translateY(20px) never skews anchors
+      const heroCtaBottom = heroCtaRow
+        ? docTop(heroCtaRow.offsetParent as Element | null, 0) +
+          heroCtaRow.offsetTop +
+          heroCtaRow.offsetHeight
+        : vh * 0.78;
+      const pcTop = productCard
+        ? docTop(productCard.offsetParent as Element | null, 0) + productCard.offsetTop
+        : vh * 1.1;
       const wnTop = docTop(whatsNext, pcTop + vh * 0.65);
       const manTop = docTop(manifesto, wnTop + vh * 0.55);
       const manBot = docBottom(manifesto, manTop + vh * 0.95);
       const wrapTop = docTop(rulesPinWrap, manBot);
 
+      // Compute the open crossover window between Hero's CTA row and TabCrate's top border,
+      // accounting for the FULL stick length down to HERO_STICK_LOCAL_BOT_Y.
+      const wide = desktopWide();
+      crossLiftY = wide ? HERO_CROSS_LIFT_Y : 0.28;
+      crossScale = wide
+        ? HERO_CROSS_SCALE
+        : Math.min(poses.hero.scale, poses.beat01A.scale) * 0.95;
+      crossBankZ = wide ? HERO_CROSS_BANK_Z : -0.095;
+
+      const peakBaseY = (poses.hero.posY + poses.beat01A.posY) * 0.5;
+      const liftedHeadTopWorldY =
+        peakBaseY + crossLiftY + (HERO_HEAD_LOCAL_TOP_Y + HERO_HEAD_PERSP_PAD) * crossScale;
+      const liftedHeadTopPx = worldYToScreenY(liftedHeadTopWorldY, vh);
+
+      // Start crossing right as the lifted head clears below Hero's CTAs on entry,
+      // completing the sweep into the left lane while the tilted stick tip stays above TabCrate.
+      const crossStart = Math.max(1, heroCtaBottom - liftedHeadTopPx - 110);
+      const crossEnd = crossStart + 165;
+      const arcStart = Math.max(0, crossStart - Math.min(160, vh * 0.2));
+
       anchors.y0 = 0;
-      // Shift #hero -> #tabcrate earlier so the lollipop clears into the left lane
-      // BEFORE the TabCrate card's top-left corner rises to meet it.
-      anchors.y1A = Math.max(anchors.y0 + 1, pcTop - vh * 0.46);
+      anchors.arcStart = arcStart;
+      anchors.crossStart = crossStart;
+      anchors.crossEnd = crossEnd;
+      anchors.y1A = Math.max(crossEnd + 1, pcTop - vh * 0.22);
       anchors.y1B = Math.max(anchors.y1A + 1, wnTop - vh * 0.48);
       anchors.y2Mid = Math.max(anchors.y1B + 1, manTop - vh * 0.34);
       // Begin the continuous left-edge staging glide close to #rules entry so zero dead mist pause occurs
       anchors.y2End = Math.max(anchors.y2Mid + 1, wrapTop - vh * 0.48);
       anchors.wipeStart = Math.max(anchors.y2End + 1, wrapTop);
       anchors.wipeEnd = anchors.wipeStart + pinPx;
-      // Lift #lollipop-root above #rules BEFORE #rules enters the bottom of the viewport
+      // Lift #lollipop-root above #rules BEFORE #rules enters the viewport
       // so the opaque #rules surface NEVER slices the bottom half of the lollipop.
       anchors.liftStart = Math.max(0, wrapTop - vh - 40);
-      wipeNavState.wipeEndY = anchors.wipeEnd;
     };
 
     const evaluate = (scrollPos?: number) => {
       const y = Math.max(0, scrollPos ?? masterTrigger?.scroll() ?? window.scrollY);
-      const { y0, y1A, y1B, y2Mid, y2End, wipeStart, wipeEnd, liftStart } = anchors;
+      const {
+        y0,
+        arcStart,
+        crossStart,
+        crossEnd,
+        y1A,
+        y1B,
+        y2Mid,
+        y2End,
+        wipeStart,
+        wipeEnd,
+        liftStart,
+      } = anchors;
 
-      wipeNavState.wipeEndY = wipeEnd;
-      wipeNavState.pinApproach = y >= Math.max(0, wipeStart - NAV_APPROACH_PX) && y < wipeStart;
-
-      // Sync frosted veil + dual theme + navbar wipe lock
+      // Sync frosted veil + unified global theme (#rules, #footer, html/body, silent <nav>)
+      let wipeTheme: SiteTheme = 'dark';
       if (y < wipeStart) {
-        applyRulesVeil(0, true);
+        wipeTheme = applyRulesVeil(0, true);
         wipeNavState.pinActive = false;
         wipeNavState.wipeProgress = 0;
-        notifyWipeNav();
       } else if (y >= wipeEnd) {
-        applyRulesVeil(1, false);
+        wipeTheme = applyRulesVeil(1, false);
         wipeNavState.pinActive = false;
         wipeNavState.wipeProgress = 1;
-        notifyWipeNav();
       } else {
         const wp = clamp01((y - wipeStart) / Math.max(1, wipeEnd - wipeStart));
-        applyRulesVeil(wp, false);
+        wipeTheme = applyRulesVeil(wp, false);
         wipeNavState.pinActive = true;
         wipeNavState.wipeProgress = wp;
-        notifyWipeNav();
       }
+
+      // Studio-dim global Light -> Dark inversion anchored to #contact with hysteresis deadband
+      const inWipePin = y >= wipeStart && y < wipeEnd;
+      const transitionMode = inWipePin ? 'wipe' : 'studio';
+      const globalTheme: SiteTheme =
+        wipeTheme === 'light' && !evaluateContactDark() ? 'light' : 'dark';
+      applyGlobalTheme(globalTheme, globalTheme, transitionMode);
 
       // Layer elevation: lifted well BEFORE #rules enters the viewport, cleanly below <nav> (z-40)
       const shouldElevate = y >= liftStart && y < wipeEnd + 20;
@@ -711,18 +836,46 @@ export function initScrollChoreography(): () => void {
         const t = (y - y1A) / Math.max(1, y1B - y1A);
         lerpPose(poses.beat01A, poses.beat01B, t);
       } else {
-        const t = (y - y0) / Math.max(1, y1A - y0);
-        // Lead leftward X travel so the right facet edge clears TabCrate's top-left corner
-        const xT = smoothstep01(clamp01(t / 0.62));
+        const t = clamp01((y - y0) / Math.max(1, y1A - y0));
+        // Right-to-left crossover sweep across the corridor between Hero and TabCrate
+        const xT =
+          y <= crossStart
+            ? 0
+            : y >= crossEnd
+              ? 1
+              : smoothstep01((y - crossStart) / Math.max(1, crossEnd - crossStart));
+
+        // High-arc parabolic upward lift + scale breath + Z-axis bank into the leftward sweep,
+        // holding peak lift while crossing above TabCrate's top border, then easing smoothly to 0.
+        let arcK = 0;
+        if (y > arcStart && y < y1A) {
+          if (y <= crossStart) {
+            const u = clamp01((y - arcStart) / Math.max(1, crossStart - arcStart));
+            arcK = Math.sin(u * Math.PI * 0.5) ** 2;
+          } else if (y <= crossEnd) {
+            arcK = 0.92 + 0.08 * Math.sin(xT * Math.PI);
+          } else {
+            const u = clamp01((y - crossEnd) / Math.max(1, y1A - crossEnd));
+            arcK = Math.cos(u * Math.PI * 0.5) ** 2;
+          }
+        }
+
+        // Smooth bank/tilt peaking mid-crossover and leveling cleanly back to 0° in Beat 01A
+        const bankK = Math.sin(xT * Math.PI);
+
         lerpPose(poses.hero, poses.beat01A, t, xT);
+        lollipopTarget.posY += crossLiftY * arcK;
+        lollipopTarget.scale =
+          lollipopTarget.scale + (crossScale - lollipopTarget.scale) * arcK;
+        lollipopTarget.rotZ += crossBankZ * bankK;
       }
     };
 
     // Arm frosted veil + dark initial phase for desktop wipe
     rules.dataset.wipeArmed = 'true';
     rules.dataset.wipeDone = 'false';
-    rules.dataset.rulesTheme = 'dark';
     if (rulesMist) rulesMist.dataset.wipePhase = 'dark';
+    applyGlobalTheme('dark', 'dark', 'studio');
     rules.style.setProperty('--wipe-x', '0%');
     rules.style.setProperty('--wipe-mist-opacity', '1');
     rules.style.setProperty('--wipe-shimmer-opacity', '0');
@@ -739,49 +892,48 @@ export function initScrollChoreography(): () => void {
       onEnter: (self) => {
         setLollipopLayer(true);
         wipeNavState.pinActive = true;
-        wipeNavState.pinApproach = false;
-        wipeNavState.wipeEndY = anchors.wipeEnd;
         wipeNavState.wipeProgress = self.progress;
-        applyRulesVeil(self.progress, false);
+        const wipeTheme = applyRulesVeil(self.progress, false);
+        const nextTheme: SiteTheme =
+          wipeTheme === 'light' && !evaluateContactDark() ? 'light' : 'dark';
+        applyGlobalTheme(nextTheme, nextTheme, 'wipe');
         applyWipePose(self.progress);
-        notifyWipeNav();
       },
       onEnterBack: (self) => {
         setLollipopLayer(true);
         wipeNavState.pinActive = true;
-        wipeNavState.pinApproach = false;
-        wipeNavState.wipeEndY = anchors.wipeEnd;
         wipeNavState.wipeProgress = self.progress;
-        applyRulesVeil(self.progress, false);
+        const wipeTheme = applyRulesVeil(self.progress, false);
+        const nextTheme: SiteTheme =
+          wipeTheme === 'light' && !evaluateContactDark() ? 'light' : 'dark';
+        applyGlobalTheme(nextTheme, nextTheme, 'wipe');
         applyWipePose(self.progress);
-        notifyWipeNav();
       },
       onUpdate: (self) => {
         if (self.isActive) {
           setLollipopLayer(true);
           wipeNavState.pinActive = true;
-          wipeNavState.pinApproach = false;
-          wipeNavState.wipeEndY = anchors.wipeEnd;
           wipeNavState.wipeProgress = self.progress;
-          applyRulesVeil(self.progress, false);
+          const wipeTheme = applyRulesVeil(self.progress, false);
+          const nextTheme: SiteTheme =
+            wipeTheme === 'light' && !evaluateContactDark() ? 'light' : 'dark';
+          applyGlobalTheme(nextTheme, nextTheme, 'wipe');
           applyWipePose(self.progress);
-          notifyWipeNav();
         }
       },
       onLeave: () => {
         applyRulesVeil(1, false);
         wipeNavState.pinActive = false;
-        wipeNavState.pinApproach = false;
-        wipeNavState.wipeEndY = anchors.wipeEnd;
         wipeNavState.wipeProgress = 1;
-        notifyWipeNav();
+        const nextTheme: SiteTheme = evaluateContactDark() ? 'dark' : 'light';
+        applyGlobalTheme(nextTheme, nextTheme, 'studio');
       },
       onLeaveBack: () => {
         applyRulesVeil(0, true);
         wipeNavState.pinActive = false;
-        wipeNavState.wipeEndY = anchors.wipeEnd;
         wipeNavState.wipeProgress = 0;
-        notifyWipeNav();
+        isContactDark = false;
+        applyGlobalTheme('dark', 'dark', 'studio');
       },
     });
 
@@ -809,10 +961,11 @@ export function initScrollChoreography(): () => void {
       masterTrigger?.kill();
       wipePinTrigger?.kill();
       wipeNavState.pinActive = false;
-      wipeNavState.pinApproach = false;
       wipeNavState.wipeProgress = 0;
-      wipeNavState.wipeEndY = null;
+      wipeNavState.theme = 'dark';
       notifyWipeNav();
+      document.documentElement.dataset.siteTheme = 'dark';
+      document.documentElement.dataset.themeTransition = 'studio';
       setLollipopLayer(false);
       rulesPinWrap.style.paddingTop = '';
       rulesPinWrap.style.paddingBottom = '';
@@ -820,6 +973,8 @@ export function initScrollChoreography(): () => void {
       rules.dataset.wipeArmed = 'false';
       rules.dataset.wipeDone = 'false';
       rules.dataset.rulesTheme = 'light';
+      if (contact) contact.dataset.contactTheme = 'light';
+      if (footer) footer.dataset.footerTheme = 'light';
       if (rulesMist) rulesMist.dataset.wipePhase = 'dark';
       rules.style.removeProperty('--wipe-x');
       rules.style.removeProperty('--wipe-mist-opacity');
@@ -827,7 +982,7 @@ export function initScrollChoreography(): () => void {
     };
   });
 
-  // Mobile (< 768px): native momentum scroll, NO pin, NO frosted veil, direct Paper Light #rules
+  // Mobile (< 768px): native momentum scroll, NO pin, NO frosted veil, direct Paper Light #rules -> dark footer flip
   mm.add('(max-width: 767px)', () => {
     setLollipopLayer(false);
     if (rules) {
@@ -838,6 +993,7 @@ export function initScrollChoreography(): () => void {
       rules.style.removeProperty('--wipe-mist-opacity');
       rules.style.removeProperty('--wipe-shimmer-opacity');
     }
+    const detachContactFlip = attachStaticContactFlipSync();
 
     const poses = {
       hero: {
@@ -1014,6 +1170,7 @@ export function initScrollChoreography(): () => void {
     ScrollTrigger.addEventListener('refresh', onRefresh);
 
     return () => {
+      detachContactFlip();
       ScrollTrigger.removeEventListener('refresh', onRefresh);
       masterTrigger?.kill();
     };

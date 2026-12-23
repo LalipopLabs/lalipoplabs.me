@@ -1,4 +1,5 @@
 let toastTimer = 0;
+const copiedTimers = new WeakMap<HTMLElement, number>();
 
 export function showToast(message: string): void {
   const toast = document.querySelector<HTMLElement>('[data-toast]');
@@ -64,7 +65,17 @@ export function initClipboard(): () => void {
 
     event.preventDefault();
     const label = trigger.dataset.copyLabel;
-    void copyText(value, label);
+    void copyText(value, label).then((copied) => {
+      if (!copied || !trigger.isConnected) return;
+      trigger.dataset.copied = 'true';
+      const prev = copiedTimers.get(trigger);
+      if (prev) window.clearTimeout(prev);
+      const timer = window.setTimeout(() => {
+        trigger.dataset.copied = 'false';
+        copiedTimers.delete(trigger);
+      }, 2000);
+      copiedTimers.set(trigger, timer);
+    });
   };
 
   document.addEventListener('click', onClick);
