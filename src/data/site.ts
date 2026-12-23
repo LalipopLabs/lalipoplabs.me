@@ -1,15 +1,5 @@
-export interface NavProduct {
-  id: string;
-  name: string;
-  summary: string;
-  href: string;
-  status: 'LIVE' | 'IN THE WORKS';
-  accent?: string;
-}
-
 export const SITE = {
   name: 'LalipopLabs',
-  maker: 'celeste',
   email: 'hello@lalipoplabs.me',
   domain: 'https://lalipoplabs.me',
   gitlabUrl: 'https://gitlab.com/lalipoplabs-group',
@@ -17,23 +7,6 @@ export const SITE = {
 } as const;
 
 export const NAV = {
-  products: [
-    {
-      id: 'tabcrate',
-      name: 'TabCrate',
-      summary: 'Local-first tab & session vault for Chromium and Firefox.',
-      href: '/#tabcrate',
-      status: 'LIVE',
-      accent: '#82B4FF',
-    },
-    {
-      id: 'whats-next',
-      name: 'What’s next',
-      summary: 'Quiet tools in incubation. Say hello if you have a sharp problem.',
-      href: '/#whats-next',
-      status: 'IN THE WORKS',
-    },
-  ] satisfies NavProduct[],
   links: [
     { label: 'Projects', href: '/projects', external: false },
     { label: 'About', href: '/about', external: false },
@@ -45,7 +18,7 @@ export const HERO = {
   eyebrow: '// INDEPENDENT SOFTWARE STUDIO',
   line1: 'SUGARCOAT',
   line2: 'NOTHING.',
-  sub: 'Small, fast software by celeste. Built offline-first, stripped of bloat, and engineered to feel native.',
+  sub: 'Small, fast software. Built offline-first, stripped of bloat, and engineered to feel native.',
   primaryCta: {
     label: 'Explore TabCrate',
     href: '#tabcrate',
@@ -54,89 +27,22 @@ export const HERO = {
     label: 'About Studio',
     href: '/about',
   },
-  scrollCue: 'SCROLL TO EXPLORE',
 } as const;
 
 /* ---------------------------------------------------------------------------
-   Phase 3 — Homepage Beats 01–04
+   Homepage Beats
 --------------------------------------------------------------------------- */
 
-export interface ProductLink {
-  label: string;
-  href: string;
-  external: boolean;
-}
-
-export const PRODUCTS = {
-  tabcrate: {
-    id: 'tabcrate',
-    name: 'TabCrate',
-    status: 'LIVE',
-    kicker: '01 // LIVE PRODUCT',
-    version: 'v1.2.0',
-    manifest: 'MANIFEST V3',
-    pitch:
-      'Local-first tab and session crates with zero accounts. Save a whole window in one click, import a Toby JSON export entirely client-side, and opt in to Drive sync scoped to drive.appdata only.',
-    pitchCode: 'drive.appdata',
-    features: [
-      'One-click window capture into named crates',
-      '1-click client-side Toby JSON import',
-      'Optional Drive sync · drive.appdata only',
-    ],
-    badges: ['Microsoft Edge', 'Mozilla Firefox', 'Open Source · MV3'],
-    links: {
-      website: {
-        label: 'Open TabCrate',
-        href: 'https://tabcrate.lalipoplabs.me',
-        external: true,
-      },
-      gitlab: {
-        label: 'GitLab',
-        href: 'https://gitlab.com/lalipoplabs-group',
-        external: true,
-      },
-      changelog: {
-        label: 'Changelog',
-        href: 'https://tabcrate.lalipoplabs.me/changelog.html',
-        external: true,
-      },
-      privacy: {
-        label: 'Privacy',
-        href: 'https://tabcrate.lalipoplabs.me/privacy.html',
-        external: true,
-      },
-    } satisfies Record<string, ProductLink>,
-    preview: {
-      rows: [
-        'Research · 12 tabs · 2m ago',
-        'Studio builds · 8 tabs · yesterday',
-        'Reading list · 21 tabs · 3d ago',
-      ],
-      saveLabel: 'Save current window',
-      importLabel: 'Import Toby JSON',
-      syncStatus: 'Drive sync · off · drive.appdata',
-      syncFlag: 'OFF',
-    },
-  },
-} as const;
-
-export const WHATS_NEXT = {
-  id: 'whats-next',
-  kicker: '02 // IN THE WORKS',
-  status: 'IN THE WORKS',
-  title: "What's next",
-  teaser:
-    'Small, sharp browser utilities quietly in incubation. Have a problem worth solving? Skip the forms and say hello.',
-  cta: {
-    label: 'Say hello',
-    arrow: '→',
-    copyValue: SITE.email,
-    copyLabel: `Copied ${SITE.email}`,
-  },
+export const LAB_STRIP = {
+  id: 'in-the-lab',
+  label: 'In the Lab',
+  status: 'Quietly prototyping the next local-first browser utility.',
+  ctaLabel: 'View catalog',
+  ctaHref: '/projects',
 } as const;
 
 export const MANIFESTO = {
-  kicker: '03 // MANIFESTO',
+  kicker: '02 // MANIFESTO',
   text: 'Most software wraps simple tools in login walls, trackers, and bloat. We strip the wrapper. Fast, local utilities built straight to the core — nothing sugarcoated.',
 } as const;
 
@@ -151,10 +57,12 @@ export interface RuleItem {
 }
 
 export const RULES = {
-  kicker: '04 // OPERATING RULES',
+  kicker: '03 // OPERATING RULES',
   title: 'Built to feel native.',
   subtitle:
     'Four rules shape every tool we ship — from the first line of code to the last hairline border.',
+  builderLine:
+    'Built by one developer. No VC bloat, no trackers, no paywalls on the basics.',
   items: [
     {
       number: '01',
@@ -197,9 +105,10 @@ export const FOOTER_LINKS = {
     {
       title: 'Products',
       links: [
-        { label: 'TabCrate', href: PRODUCTS.tabcrate.links.website.href, external: true },
-        { label: 'Changelog', href: PRODUCTS.tabcrate.links.changelog.href, external: true },
-        { label: 'Privacy', href: PRODUCTS.tabcrate.links.privacy.href, external: true },
+        { label: 'TabCrate', href: '/projects/tabcrate', external: false },
+        { label: 'All Projects', href: '/projects', external: false },
+        { label: 'Changelog', href: 'https://tabcrate.lalipoplabs.me/changelog.html', external: true },
+        { label: 'Privacy', href: 'https://tabcrate.lalipoplabs.me/privacy.html', external: true },
       ],
     },
     {
@@ -213,5 +122,4 @@ export const FOOTER_LINKS = {
     },
   ] satisfies FooterColumn[],
   email: SITE.email,
-  credit: 'by celeste · © 2026 LalipopLabs. All rights reserved.',
 } as const;

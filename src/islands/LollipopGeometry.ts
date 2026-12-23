@@ -1,4 +1,10 @@
-import * as THREE from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  CylinderGeometry,
+  EdgesGeometry,
+  IcosahedronGeometry,
+} from 'three';
 
 /**
  * Canonical LalipopLabs world-space framing constants.
@@ -38,7 +44,7 @@ const POLE_TILT_RAD = Math.atan(1 / GOLDEN_RATIO); // ≈ 31.7175°
 const HEAD_EDGE_SCALE = 1.003;
 const STICK_EDGE_RADIAL_SCALE = 1.05;
 
-function mergePositionNormals(geometries: THREE.BufferGeometry[]): THREE.BufferGeometry {
+function mergePositionNormals(geometries: BufferGeometry[]): BufferGeometry {
   let totalVertices = 0;
   for (const geom of geometries) {
     totalVertices += geom.attributes.position.count;
@@ -53,14 +59,14 @@ function mergePositionNormals(geometries: THREE.BufferGeometry[]): THREE.BufferG
     vertexOffset += posAttr.count;
   }
 
-  const merged = new THREE.BufferGeometry();
-  merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const merged = new BufferGeometry();
+  merged.setAttribute('position', new BufferAttribute(positions, 3));
   merged.computeVertexNormals();
   return merged;
 }
 
-function buildHeadGeometry(): THREE.BufferGeometry {
-  const ico = new THREE.IcosahedronGeometry(HEAD_RADIUS, 1);
+function buildHeadGeometry(): BufferGeometry {
+  const ico = new IcosahedronGeometry(HEAD_RADIUS, 1);
   ico.rotateZ(POLE_TILT_RAD);
   const nonIndexed = ico.index ? ico.toNonIndexed() : ico.clone();
   ico.dispose();
@@ -68,8 +74,8 @@ function buildHeadGeometry(): THREE.BufferGeometry {
   return nonIndexed;
 }
 
-function buildStickGeometry(): THREE.BufferGeometry {
-  const cyl = new THREE.CylinderGeometry(
+function buildStickGeometry(): BufferGeometry {
+  const cyl = new CylinderGeometry(
     STICK_TOP_RADIUS,
     STICK_TIP_RADIUS,
     STICK_LENGTH,
@@ -85,8 +91,8 @@ function buildStickGeometry(): THREE.BufferGeometry {
   return nonIndexed;
 }
 
-function extractStickOuterEdges(stickLocal: THREE.BufferGeometry): Float32Array {
-  const rawEdges = new THREE.EdgesGeometry(stickLocal, 1);
+function extractStickOuterEdges(stickLocal: BufferGeometry): Float32Array {
+  const rawEdges = new EdgesGeometry(stickLocal, 1);
   const src = rawEdges.attributes.position.array as Float32Array;
   const maxY = STICK_LENGTH * 0.5 - 0.001;
   const kept: number[] = [];
@@ -116,7 +122,7 @@ function extractStickOuterEdges(stickLocal: THREE.BufferGeometry): Float32Array 
  * True 360°-symmetric 80-facet geodesic sphere + radially symmetric 10-sided
  * tapered needle stick. Non-indexed with crisp flat triangle normals.
  */
-export function createCrystalGeometry(): THREE.BufferGeometry {
+export function createCrystalGeometry(): BufferGeometry {
   const head = buildHeadGeometry();
   head.translate(0, HEAD_CENTER_Y, 0);
 
@@ -135,10 +141,10 @@ export function createCrystalGeometry(): THREE.BufferGeometry {
  * stick edges are scaled radially around the Y axis (1.05) with the hidden top cap omitted.
  */
 export function createCrystalEdgesGeometry(
-  _crystal?: THREE.BufferGeometry,
-): THREE.BufferGeometry {
+  _crystal?: BufferGeometry,
+): BufferGeometry {
   const head = buildHeadGeometry();
-  const headEdges = new THREE.EdgesGeometry(head, 1);
+  const headEdges = new EdgesGeometry(head, 1);
   headEdges.scale(HEAD_EDGE_SCALE, HEAD_EDGE_SCALE, HEAD_EDGE_SCALE);
   headEdges.translate(0, HEAD_CENTER_Y, 0);
   const headArray = headEdges.attributes.position.array as Float32Array;
@@ -154,17 +160,16 @@ export function createCrystalEdgesGeometry(
   headEdges.dispose();
   stick.dispose();
 
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.BufferAttribute(combined, 3));
+  const geom = new BufferGeometry();
+  geom.setAttribute('position', new BufferAttribute(combined, 3));
   return geom;
 }
 
 /**
- * Empty placeholder geometry retained solely to preserve the existing export signature
- * for LollipopScene.tsx. Zero interior geometry exists inside the geodesic sphere.
+ * Empty placeholder geometry retained solely to preserve the existing export signature.
  */
-export function createLogoGraphGeometry(): THREE.BufferGeometry {
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+export function createLogoGraphGeometry(): BufferGeometry {
+  const geom = new BufferGeometry();
+  geom.setAttribute('position', new BufferAttribute(new Float32Array(0), 3));
   return geom;
 }

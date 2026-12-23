@@ -1,0 +1,75 @@
+{
+  "title": "TabCrate",
+  "tagline": "Local-first tab & session workspace — no accounts, no limits.",
+  "summary": "A fast, flush 3-pane browser workspace built to replace bloated tab managers. Organize unlimited tabs into color-coded crates, customize with 4 workspace themes and 6 accent colors, group tabs natively, clean duplicates in one click, and optionally back up to your own Google Drive app folder.",
+  "version": "v1.3.0",
+  "status": "live",
+  "category": "Browser Extension",
+  "featured": true,
+  "order": 1,
+  "platforms": ["Chrome", "Edge", "Firefox"],
+  "accent": "#82B4FF",
+  "heroImage": "/images/projects/tabcrate/01-banner-workspace-1280x800.webp",
+  "gallery": [
+    {
+      "src": "/images/projects/tabcrate/01-banner-workspace-1280x800.webp",
+      "alt": "TabCrate v1.3.0 3-pane local-first tab manager workspace showing sidebar crates, main crate grid, and open tabs rail",
+      "caption": "3-pane workspace — Sidebar navigation with color-coded crates, central card grid with favicon plates, and live Open Tabs rail."
+    },
+    {
+      "src": "/images/projects/tabcrate/02-banner-themes-1280x800.webp",
+      "alt": "TabCrate v1.3.0 appearance settings showcasing Linear Dark, OLED Black, Nord Slate, and Paper Light themes with 6 accent colors",
+      "caption": "Themes & accents — 4 calibrated palettes (Linear Dark, OLED Black, Nord Slate, Paper Light), 6 accents, and automatic OS matching."
+    },
+    {
+      "src": "/images/projects/tabcrate/03-banner-tools-1280x800.webp",
+      "alt": "TabCrate v1.3.0 general settings showing native Tab Groups, duplicate tab cleaner, and instant search workflows",
+      "caption": "Built-in power tools — Native browser Tab Groups, 1-click duplicate tab cleaner, custom tags, and instant ⌘K search with zero paywalls."
+    },
+    {
+      "src": "/images/projects/tabcrate/04-banner-privacy-1280x800.webp",
+      "alt": "TabCrate v1.3.0 data and sync panel with JSON export/restore, 1-click Toby JSON import, and optional Google Drive appdata sync",
+      "caption": "Privacy & portability — Full JSON export/restore, client-side Toby migration, and optional Google Drive sync scoped to drive.appdata only."
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Flush 3-pane workspace",
+      "detail": "Sidebar crates with color dots and counts, a fast card grid with deepened favicon plates, and an Open Tabs rail that captures your whole window in one click."
+    },
+    {
+      "title": "4 workspace themes & 6 accents",
+      "detail": "Switch instantly between Linear Dark, OLED Black, Nord Slate, and Paper Light with Ice Blue, Violet, Rose, Amber, Emerald, or Mono accents — or auto-sync with your OS."
+    },
+    {
+      "title": "Native Tab Groups & duplicate cleaner",
+      "detail": "Open any crate directly as a color-matched browser Tab Group, skip duplicate URLs on capture, and scrub existing duplicates in a single click."
+    },
+    {
+      "title": "Instant ⌘K search & custom tags",
+      "detail": "Keyboard-first command lookup across every crate and saved link, paired with lightweight tagging and pin controls."
+    },
+    {
+      "title": "1-click Toby JSON migration",
+      "detail": "Bring existing Toby collections across completely client-side with zero uploads, appending safely without overwriting local crates."
+    },
+    {
+      "title": "Strict local-first privacy",
+      "detail": "Zero accounts, zero trackers, zero telemetry. Optional cross-browser sync writes strictly to your own Google Drive drive.appdata folder and stays off by default."
+    }
+  ],
+  "links": {
+    "website": "https://tabcrate.lalipoplabs.me",
+    "firefox": "https://addons.mozilla.org/en-US/firefox/addon/tabcrate/",
+    "edge": "https://microsoftedge.microsoft.com/addons/detail/nlchbbohbcelafflaipndehmcpgmcadk",
+    "gitlab": "https://gitlab.com/lalipoplabs-group/tabcrate"
+  },
+  "techStack": [
+    "Manifest V3",
+    "WebExtensions API",
+    "Vanilla JS",
+    "CSS Custom Properties",
+    "Local Storage",
+    "Optional Drive AppData API"
+  ]
+}

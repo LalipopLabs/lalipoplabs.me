@@ -30,10 +30,6 @@ const organizationJsonLd = {
   name: 'LalipopLabs',
   url: 'https://lalipoplabs.me',
   email: 'hello@lalipoplabs.me',
-  founder: {
-    '@type': 'Person',
-    name: 'celeste',
-  },
   sameAs: ['https://gitlab.com/lalipoplabs-group'],
 };
 const structuredData = jsonLd ?? (page === 'home' ? organizationJsonLd : null);

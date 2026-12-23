@@ -55,6 +55,9 @@ export function initLollipopMount(): () => void {
 
   let disposed = false;
   let root: RootHandle | null = null;
+  let idleId: number | null = null;
+  let timerId: number | null = null;
+  const win = window as RefreshWindow;
   const fine = isFinePointer();
 
   const onPointerMove = (event: PointerEvent) => {
@@ -75,9 +78,21 @@ export function initLollipopMount(): () => void {
     document.addEventListener('mouseleave', onPointerLeave);
   }
 
+  const cancelScheduled = () => {
+    if (idleId !== null && win.cancelIdleCallback) {
+      win.cancelIdleCallback(idleId);
+      idleId = null;
+    }
+    if (timerId !== null) {
+      window.clearTimeout(timerId);
+      timerId = null;
+    }
+  };
+
   const teardown = () => {
     if (disposed) return;
     disposed = true;
+    cancelScheduled();
     window.removeEventListener('pointermove', onPointerMove);
     document.removeEventListener('mouseleave', onPointerLeave);
     mountEl.dataset.webgl = 'fallback';
@@ -92,7 +107,8 @@ export function initLollipopMount(): () => void {
     resetLollipopState();
   };
 
-  void (async () => {
+  const mountScene = async () => {
+    if (disposed) return;
     try {
       await ensureDevReactRefreshPreamble();
 
@@ -125,7 +141,31 @@ export function initLollipopMount(): () => void {
       }
       teardown();
     }
-  })();
+  };
+
+  // Defer hydration until after first paint / browser idle so hero text paints instantaneously
+  const scheduleMount = () => {
+    if (disposed) return;
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(() => {
+        idleId = null;
+        void mountScene();
+      }, { timeout: 600 });
+    } else {
+      timerId = window.setTimeout(() => {
+        timerId = null;
+        void mountScene();
+      }, 180);
+    }
+  };
+
+  if (typeof window.requestAnimationFrame === 'function') {
+    window.requestAnimationFrame(() => {
+      scheduleMount();
+    });
+  } else {
+    scheduleMount();
+  }
 
   window.addEventListener('pagehide', teardown, { once: true });
   return teardown;

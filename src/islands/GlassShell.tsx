@@ -1,44 +1,53 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import * as THREE from 'three';
+import {
+  Color,
+  FrontSide,
+  MathUtils,
+  MeshPhysicalMaterial,
+  type BufferGeometry,
+  type Mesh,
+} from 'three';
 import { lollipopState } from '../lib/lollipopState';
 
 interface GlassShellProps {
-  geometry: THREE.BufferGeometry;
+  geometry: BufferGeometry;
 }
 
-const MONO_CHROME = new THREE.Color('#f4f4f5');
-const TABCRATE_ICE = new THREE.Color('#82b4ff');
-const PRISM_COLOR = new THREE.Color();
-const WORK_COLOR = new THREE.Color();
+const MONO_CHROME = new Color('#f4f4f5');
+const MONO_SHEEN = new Color('#f7d6e6');
+const PRODUCT_ACCENT = new Color('#82b4ff');
+const PRISM_COLOR = new Color();
+const WORK_COLOR = new Color();
 
 export function GlassShell({ geometry }: GlassShellProps) {
-  const meshRef = useRef<THREE.Mesh | null>(null);
-  const matRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const meshRef = useRef<Mesh | null>(null);
+  const matRef = useRef<MeshPhysicalMaterial | null>(null);
   const elapsedRef = useRef(0);
+  const lastAccentHexRef = useRef('#82B4FF');
 
   const material = useMemo(
     () =>
-      new THREE.MeshPhysicalMaterial({
-        color: '#09090b',
-        metalness: 0.24,
-        roughness: 0.045,
+      new MeshPhysicalMaterial({
+        color: '#070709',
+        metalness: 0.28,
+        roughness: 0.042,
         ior: 1.62,
         reflectivity: 1.0,
-        iridescence: 0.08,
+        iridescence: 0.1,
         iridescenceIOR: 1.42,
         iridescenceThicknessMinimum: 180,
         iridescenceThicknessMaximum: 520,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.03,
+        clearcoatRoughness: 0.028,
         specularIntensity: 1.0,
-        specularColor: new THREE.Color('#f4f4f5'),
-        sheen: 0.55,
-        sheenRoughness: 0.22,
-        sheenColor: new THREE.Color('#e4e4e7'),
-        envMapIntensity: 4.1,
+        specularColor: new Color('#fafafa'),
+        sheen: 0.62,
+        sheenRoughness: 0.24,
+        sheenColor: new Color('#f7d6e6'),
+        envMapIntensity: 4.35,
         flatShading: true,
-        side: THREE.FrontSide,
+        side: FrontSide,
         transparent: true,
         depthWrite: true,
         opacity: 0.84,
@@ -58,7 +67,7 @@ export function GlassShell({ geometry }: GlassShellProps) {
     const mesh = meshRef.current;
     if (!mat || !mesh) return;
 
-    const fade = THREE.MathUtils.clamp(
+    const fade = MathUtils.clamp(
       lollipopState.glassOpacity * lollipopState.introOpacity,
       0,
       1,
@@ -76,10 +85,14 @@ export function GlassShell({ geometry }: GlassShellProps) {
     // then release depthWrite so Beat 02's hollow geodesic X-ray cage reveals cleanly.
     mat.depthWrite = lollipopState.glassOpacity > 0.25;
 
-    // Pure monochrome in Beat 00/02 -> restrained iridescence in Beat 01A -> spectral prism in Beat 01B
-    const prism = THREE.MathUtils.clamp(lollipopState.prismMix, 0, 1);
-    const blue = THREE.MathUtils.clamp(lollipopState.blueMix, 0, 1);
-    mat.iridescence = 0.04 + blue * 0.22 + prism * 0.96;
+    // Pure monochrome + rose sheen in Beat 00/02 -> product accent in Beat 01 -> spectral prism if enabled
+    const prism = MathUtils.clamp(lollipopState.prismMix, 0, 1);
+    const accent = MathUtils.clamp(lollipopState.accentMix, 0, 1);
+    if (lollipopState.accentHex !== lastAccentHexRef.current) {
+      lastAccentHexRef.current = lollipopState.accentHex;
+      PRODUCT_ACCENT.set(lollipopState.accentHex || '#82B4FF');
+    }
+    mat.iridescence = 0.04 + accent * 0.22 + prism * 0.96;
 
     const drift = prism * Math.sin(elapsedRef.current * 0.7) * 90;
     mat.iridescenceThicknessMinimum = 180 + drift;
@@ -89,10 +102,14 @@ export function GlassShell({ geometry }: GlassShellProps) {
     PRISM_COLOR.setHSL(hue, 0.42, 0.78);
 
     WORK_COLOR.copy(MONO_CHROME)
-      .lerp(TABCRATE_ICE, blue)
+      .lerp(PRODUCT_ACCENT, accent)
       .lerp(PRISM_COLOR, prism * 0.85);
 
     mat.specularColor.copy(WORK_COLOR);
+
+    WORK_COLOR.copy(MONO_SHEEN)
+      .lerp(PRODUCT_ACCENT, accent)
+      .lerp(PRISM_COLOR, prism * 0.85);
     mat.sheenColor.copy(WORK_COLOR);
   });
 

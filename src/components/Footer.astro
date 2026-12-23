@@ -3,9 +3,10 @@ import { FOOTER_LINKS, SITE } from '../data/site';
 
 interface Props {
   showContact?: boolean;
+  flushTop?: boolean;
 }
 
-const { showContact = true } = Astro.props;
+const { showContact = true, flushTop = false } = Astro.props;
 
 const email = FOOTER_LINKS.email;
 const copyLabel = `Copied ${email}`;
@@ -16,19 +17,26 @@ const wordmark = SITE.name.toUpperCase();
   id="footer"
   data-beat="04"
   data-footer
-  class="relative z-10 mt-16 overflow-hidden border-t border-white/[0.07] bg-void min-[900px]:mt-24"
+  class:list={[
+    'relative z-10 flex flex-col justify-between overflow-hidden bg-void',
+    flushTop
+      ? 'mt-0 min-h-[100svh] border-t border-white/[0.06]'
+      : 'mt-16 border-t border-white/[0.07] min-[900px]:mt-24',
+  ]}
 >
-  <!-- Top hairline glint + quiet mist wash -->
+  <!-- Top hairline glint -->
   <span
-    class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
-    aria-hidden="true"
-  ></span>
-  <span
-    class="pointer-events-none absolute -top-48 left-1/2 h-96 w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.045),transparent)]"
+    class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
     aria-hidden="true"
   ></span>
 
-  <div class="relative mx-auto max-w-[1280px] px-6 pt-20 min-[900px]:px-10 min-[900px]:pt-24">
+  <!-- Zone 1: Contact + Navigation -->
+  <div
+    class:list={[
+      'relative mx-auto w-full max-w-[1280px] px-6 min-[900px]:px-10',
+      flushTop ? 'pt-28 min-[900px]:pt-32' : 'pt-20 min-[900px]:pt-24',
+    ]}
+  >
     <div
       class:list={[
         'gap-12 min-[900px]:gap-10',
@@ -40,8 +48,7 @@ const wordmark = SITE.name.toUpperCase();
       <!-- Email cluster -->
       {showContact && (
       <div class="min-w-0">
-        <p class="hud text-dim">// SAY HELLO</p>
-        <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-3">
           <button
             type="button"
             data-copy={email}
@@ -134,58 +141,34 @@ const wordmark = SITE.name.toUpperCase();
         }
       </div>
     </div>
-
-    <!-- Credit -->
-    <div
-      class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.07] pt-6 min-[900px]:mt-16"
-    >
-      <p class="font-mono text-[11px] tracking-[0.03em] text-dim">
-        by <span class="text-paper">celeste</span> · {SITE.copyright}
-      </p>
-    </div>
   </div>
 
-  <!-- Monumental edge-to-edge dual-layer wordmark -->
-  <div class="footer-wordmark relative mt-14 select-none border-t border-white/[0.05] min-[900px]:mt-20" data-wordmark>
-    <svg
-      viewBox="0 0 1200 140"
-      class="block h-auto w-full"
-      role="img"
-      aria-label={wordmark}
-      preserveAspectRatio="xMidYMid meet"
-    >
-      <defs>
-        <linearGradient id="footer-wordmark-grad" x1="0" y1="0" x2="1" y2="0.35">
-          <stop offset="0" stop-color="#FFFFFF"></stop>
-          <stop offset="0.18" stop-color="#E4E4E7"></stop>
-          <stop offset="0.38" stop-color="#A1A1AA"></stop>
-          <stop offset="0.55" stop-color="#FFFFFF"></stop>
-          <stop offset="0.74" stop-color="#71717A"></stop>
-          <stop offset="0.9" stop-color="#E4E4E7"></stop>
-          <stop offset="1" stop-color="#FFFFFF"></stop>
-        </linearGradient>
-        <clipPath id="footer-wordmark-clip">
-          <rect data-wordmark-rect x="0" y="0" width="1200" height="140"></rect>
-        </clipPath>
-      </defs>
+  <!-- Zone 2: Monumental edge-to-edge wordmark + single minimal bottom bar -->
+  <div class="mt-16 flex flex-col min-[900px]:mt-24">
+    <div class="footer-wordmark relative select-none" data-wordmark>
+      <svg
+        viewBox="0 0 1200 140"
+        class="block h-auto w-full"
+        role="img"
+        aria-label={wordmark}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <defs>
+          <linearGradient id="footer-wordmark-grad" x1="0" y1="0" x2="1" y2="0.35">
+            <stop offset="0" stop-color="#FFFFFF"></stop>
+            <stop offset="0.18" stop-color="#E4E4E7"></stop>
+            <stop offset="0.38" stop-color="#A1A1AA"></stop>
+            <stop offset="0.55" stop-color="#FFFFFF"></stop>
+            <stop offset="0.74" stop-color="#71717A"></stop>
+            <stop offset="0.9" stop-color="#E4E4E7"></stop>
+            <stop offset="1" stop-color="#FFFFFF"></stop>
+          </linearGradient>
+          <clipPath id="footer-wordmark-clip">
+            <rect data-wordmark-rect x="0" y="0" width="1200" height="140"></rect>
+          </clipPath>
+        </defs>
 
-      <!-- Layer 1: hollow hairline outline (underneath) -->
-      <text
-        x="7"
-        y="128"
-        textLength="1180"
-        lengthAdjust="spacingAndGlyphs"
-        font-family="'Clash Display', ui-sans-serif, sans-serif"
-        font-weight="700"
-        font-size="170"
-        letter-spacing="-0.03em"
-        fill="none"
-        stroke="rgba(255,255,255,0.24)"
-        class="wordmark-outline"
-      >{wordmark}</text>
-
-      <!-- Layer 2: iridescent chrome/hologram fill (top, clipped for Phase 3B reveal) -->
-      <g clip-path="url(#footer-wordmark-clip)" data-wordmark-fill>
+        <!-- Layer 1: crisp hollow hairline outline (underneath) -->
         <text
           x="7"
           y="128"
@@ -195,31 +178,48 @@ const wordmark = SITE.name.toUpperCase();
           font-weight="700"
           font-size="170"
           letter-spacing="-0.03em"
-          fill="url(#footer-wordmark-grad)"
-          class="wordmark-fill"
+          fill="none"
+          stroke="rgba(255,255,255,0.22)"
+          class="wordmark-outline"
         >{wordmark}</text>
-      </g>
-    </svg>
-  </div>
 
-  <!-- Bottom bar -->
-  <div class="relative mx-auto max-w-[1280px] px-6 pb-8 pt-6 min-[900px]:px-10 min-[900px]:pb-10">
-    <div
-      class="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.07] pt-6"
-    >
-      <p class="hud text-dim">© 2026 LALIPOPLABS</p>
-      <a
-        href="#top"
-        data-back-to-top
-        class="group inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.02] px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ash transition-colors duration-200 hover:border-white/[0.26] hover:bg-white/[0.05] hover:text-paper"
+        <!-- Layer 2: sharp metallic gradient fill (no drop-shadow or glow halo) -->
+        <g clip-path="url(#footer-wordmark-clip)" data-wordmark-fill>
+          <text
+            x="7"
+            y="128"
+            textLength="1180"
+            lengthAdjust="spacingAndGlyphs"
+            font-family="'Clash Display', ui-sans-serif, sans-serif"
+            font-weight="700"
+            font-size="170"
+            letter-spacing="-0.03em"
+            fill="url(#footer-wordmark-grad)"
+            class="wordmark-fill"
+          >{wordmark}</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Single minimal bottom bar -->
+    <div class="relative mx-auto w-full max-w-[1280px] px-6 pb-8 pt-6 min-[900px]:px-10 min-[900px]:pb-10">
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.07] pt-6"
       >
-        <span>BACK TO TOP</span>{' '}<span
-          aria-hidden="true"
-          class="text-[12px] leading-none transition-transform duration-200 group-hover:-translate-y-0.5"
+        <p class="hud text-dim">© 2026 LALIPOPLABS</p>
+        <a
+          href="#top"
+          data-back-to-top
+          class="group inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.02] px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ash transition-colors duration-200 hover:border-white/[0.26] hover:bg-white/[0.05] hover:text-paper"
         >
-          ↑
-        </span>
-      </a>
+          <span>BACK TO TOP</span>{' '}<span
+            aria-hidden="true"
+            class="text-[12px] leading-none transition-transform duration-200 group-hover:-translate-y-0.5"
+          >
+            ↑
+          </span>
+        </a>
+      </div>
     </div>
   </div>
 </footer>
@@ -227,15 +227,12 @@ const wordmark = SITE.name.toUpperCase();
 <style>
   .wordmark-outline {
     stroke-width: 0.95;
-    transition: stroke 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: stroke 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .wordmark-fill {
-    opacity: 0.88;
-    transition:
-      opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 0 0 rgba(220, 235, 255, 0));
+    opacity: 0.94;
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @media (max-width: 899px) {
@@ -247,7 +244,6 @@ const wordmark = SITE.name.toUpperCase();
   @media (hover: hover) and (pointer: fine) {
     .footer-wordmark:hover .wordmark-fill {
       opacity: 1;
-      filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.22));
     }
 
     .footer-wordmark:hover .wordmark-outline {

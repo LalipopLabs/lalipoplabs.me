@@ -9,6 +9,8 @@ export interface LollipopState {
   glassOpacity: number;
   wireOpacity: number;
   blueMix: number;
+  accentMix: number;
+  accentHex: string;
   prismMix: number;
   scanlineOpacity: number;
   scanlineProgress: number;
@@ -27,6 +29,8 @@ export const LOLLIPOP_DEFAULTS: Readonly<LollipopState> = {
   glassOpacity: 1,
   wireOpacity: 0.4,
   blueMix: 0,
+  accentMix: 0,
+  accentHex: '#82B4FF',
   prismMix: 0,
   scanlineOpacity: 0.2,
   scanlineProgress: 0.35,

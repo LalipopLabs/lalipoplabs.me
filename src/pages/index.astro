@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import CtaButton from '../components/CtaButton.astro';
 import Footer from '../components/Footer.astro';
 import LollipopMount from '../components/LollipopMount.astro';
@@ -7,6 +8,11 @@ import RuleRow from '../components/RuleRow.astro';
 import WhatsNextCard from '../components/WhatsNextCard.astro';
 import { HERO, MANIFESTO, RULES, SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const flagshipProject = projects.find((p) => p.data.featured) ?? projects[0];
 
 const manifestoWords = MANIFESTO.text.split(' ');
 const manifestoRoseStart = manifestoWords.length - 2;
@@ -17,190 +23,205 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
 
 <BaseLayout
   title={`${SITE.name} — Sugarcoat Nothing.`}
-  description="Independent software studio by celeste. Small, fast tools built offline-first and engineered to feel native."
+  description="Independent software studio. Small, fast tools built offline-first and engineered to feel native."
   page="home"
 >
   <LollipopMount />
 
-  <main id="main-content" class="relative z-10 mx-auto max-w-[1280px] px-6 min-[900px]:px-10">
-    <!-- Beat 00: Hero -->
-    <section
-      id="hero"
-      class="flex min-h-[100svh] flex-col justify-end pb-16 pt-[330px] min-[900px]:justify-center min-[900px]:pb-20 min-[900px]:pt-28"
-    >
-      <div class="w-full min-[900px]:max-w-[740px]">
-        <p
-          data-hero-eyebrow
-          data-scramble-text={HERO.eyebrow}
-          class="hud mb-6 text-ash"
-        >
-          {HERO.eyebrow}
-        </p>
-
-        <h1
-          data-hero-title
-          class="font-display text-[clamp(2.8rem,6.7vw,6.45rem)] font-bold uppercase leading-[0.88] tracking-[-0.03em]"
-        >
-          <span class="block text-paper">{HERO.line1}</span>
-          <span class="text-chrome block opacity-80">{HERO.line2}</span>
-        </h1>
-
-        <p
-          data-hero-fade
-          class="mt-7 max-w-[44ch] text-[16px] leading-[1.6] text-ash min-[900px]:text-[18px]"
-        >
-          {HERO.sub}
-        </p>
-
-        <div data-hero-fade class="mt-9 flex flex-wrap items-center gap-3.5">
-          <CtaButton variant="primary" href={HERO.primaryCta.href}>
-            <span>{HERO.primaryCta.label}</span>
-            <span aria-hidden="true">→</span>
-          </CtaButton>
-          <CtaButton variant="secondary" href={HERO.secondaryCta.href}>
-            {HERO.secondaryCta.label}
-          </CtaButton>
-        </div>
-
-        <div data-hero-fade class="mt-12 flex items-center gap-3 min-[900px]:mt-16">
-          <span class="h-px w-8 bg-white/25" aria-hidden="true"></span>
-          <span class="hud text-dim">{HERO.scrollCue}</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Beat 01: TabCrate + What's next (desktop: right lane, keeping the 3D crystal showcase lane clear) -->
-    <section
-      id="tabcrate"
-      data-beat="01"
-      aria-label="Products"
-      class="relative scroll-mt-24 border-t border-white/[0.07] py-24 min-[900px]:py-32"
-    >
-      <div
-        class="flex flex-col gap-10 min-[900px]:ml-auto min-[900px]:w-[62%] min-[900px]:gap-14 min-[1200px]:w-[58%]"
+  <main id="main-content" class="relative z-10">
+    <!-- Dark Wrapper: Beats 00–02 -->
+    <div class="mx-auto max-w-[1280px] px-6 min-[900px]:px-10">
+      <!-- Beat 00: Hero -->
+      <section
+        id="hero"
+        class="relative flex min-h-[100svh] flex-col justify-end pb-20 pt-[330px] min-[900px]:justify-center min-[900px]:pb-16 min-[900px]:pt-24"
       >
-        <ProductCard expanded={false} />
-        <WhatsNextCard />
-      </div>
-    </section>
+        <div class="my-auto w-full min-[900px]:max-w-[740px]">
+          <p
+            data-hero-eyebrow
+            data-scramble-text={HERO.eyebrow}
+            class="hud mb-6 text-ash"
+          >
+            {HERO.eyebrow}
+          </p>
 
-    <!-- Beat 02: Manifesto (unpinned Flake-style word luminance reveal) -->
-    <section
-      id="manifesto"
-      data-beat="02"
-      aria-labelledby="manifesto-heading"
-      class="relative flex min-h-[88svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] py-32 min-[900px]:min-h-[96svh] min-[900px]:py-44"
-    >
-      <!-- Subtle dark radial readability scrim over the fixed 3D canvas -->
-      <div
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_100%_at_50%_50%,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.8)_52%,rgba(0,0,0,0.58)_100%)] min-[900px]:bg-[radial-gradient(115%_130%_at_78%_50%,rgba(0,0,0,0.95)_0%,rgba(0,0,0,0.86)_40%,rgba(0,0,0,0.42)_68%,rgba(0,0,0,0.08)_100%)]"
-        data-beat-scrim
-        aria-hidden="true"
-      ></div>
+          <h1
+            data-hero-title
+            class="font-display text-[clamp(2.3rem,6.5vw,6.3rem)] font-bold uppercase leading-[0.95] tracking-[-0.03em]"
+          >
+            <span class="block pb-[0.04em] text-paper">{HERO.line1}</span>
+            <span class="text-chrome block pb-[0.06em]">{HERO.line2}</span>
+          </h1>
 
-      <div class="relative w-full min-[900px]:ml-auto min-[900px]:w-[60%]">
-        <div class="flex items-center gap-4">
-          <span class="hud shrink-0 text-dim">{MANIFESTO.kicker}</span>
-          <span class="h-px flex-1 bg-white/10" aria-hidden="true"></span>
+          <p
+            data-hero-fade
+            class="mt-6 max-w-[44ch] text-[16px] leading-[1.6] text-ash min-[900px]:text-[18px]"
+          >
+            {HERO.sub}
+          </p>
+
+          <div data-hero-fade class="mt-8 flex flex-wrap items-center gap-3.5">
+            <CtaButton variant="primary" href={HERO.primaryCta.href}>
+              <span>{HERO.primaryCta.label}</span>
+              <span aria-hidden="true">→</span>
+            </CtaButton>
+            <CtaButton variant="secondary" href={HERO.secondaryCta.href}>
+              {HERO.secondaryCta.label}
+            </CtaButton>
+          </div>
         </div>
 
-        <h2 id="manifesto-heading" data-manifesto-text class="mt-8 font-display text-[clamp(1.7rem,3.35vw,3.25rem)] font-semibold leading-[1.12] tracking-[-0.022em] text-paper">{manifestoWords.map((word, index) => <Fragment><span data-manifesto-word data-accent={index >= manifestoRoseStart ? 'rose' : undefined} class="inline-block">{word}</span>{index < manifestoWords.length - 1 ? ' ' : ''}</Fragment>)}</h2>
-      </div>
-    </section>
+        <!-- Minimal Animated Mouse Scroll Indicator -->
+        <div
+          data-scroll-indicator
+          data-scrolled="false"
+          class="hero-scroll-indicator pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2"
+          aria-hidden="true"
+        >
+          <div data-hero-fade class="hero-scroll-pill">
+            <span class="hero-scroll-dot"></span>
+          </div>
+        </div>
+      </section>
 
-    <!-- Beat 03: Operating Rules (sticky left column + scrolling rule rows) -->
+      <!-- Beat 01: Flagship Interactive Product Showcase + Compact In the Lab Strip -->
+      <section
+        id="tabcrate"
+        data-beat="01"
+        data-product-accent={flagshipProject?.data.accent ?? '#82B4FF'}
+        aria-label="Products"
+        class="relative scroll-mt-24 border-t border-white/[0.07] py-20 min-[900px]:py-28"
+      >
+        <div
+          class="flex flex-col gap-5 min-[900px]:ml-auto min-[900px]:w-[58%] min-[900px]:max-w-[780px] min-[1200px]:w-[57%]"
+        >
+          {flagshipProject && <ProductCard project={flagshipProject} />}
+          <WhatsNextCard />
+        </div>
+      </section>
+
+      <!-- Beat 02: Manifesto (unpinned Flake-style word luminance reveal) -->
+      <section
+        id="manifesto"
+        data-beat="02"
+        aria-labelledby="manifesto-heading"
+        class="relative flex min-h-[82svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] py-28 min-[900px]:min-h-[92svh] min-[900px]:py-40"
+      >
+        <!-- Subtle dark radial readability scrim over the fixed 3D canvas -->
+        <div
+          class="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_100%_at_50%_50%,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.8)_52%,rgba(0,0,0,0.58)_100%)] min-[900px]:bg-[radial-gradient(115%_130%_at_78%_50%,rgba(0,0,0,0.95)_0%,rgba(0,0,0,0.86)_40%,rgba(0,0,0,0.42)_68%,rgba(0,0,0,0.08)_100%)]"
+          data-beat-scrim
+          aria-hidden="true"
+        ></div>
+
+        <div class="relative w-full min-[900px]:ml-auto min-[900px]:w-[60%]">
+          <div class="flex items-center gap-4">
+            <span class="hud shrink-0 text-dim">{MANIFESTO.kicker}</span>
+            <span class="h-px flex-1 bg-white/10" aria-hidden="true"></span>
+          </div>
+
+          <h2 id="manifesto-heading" data-manifesto-text class="mt-8 font-display text-[clamp(1.7rem,3.35vw,3.25rem)] font-semibold leading-[1.12] tracking-[-0.022em] text-paper">{manifestoWords.map((word, index) => <Fragment><span data-manifesto-word data-accent={index >= manifestoRoseStart ? 'rose' : undefined} class="inline-block">{word}</span>{index < manifestoWords.length - 1 ? ' ' : ''}</Fragment>)}</h2>
+        </div>
+      </section>
+    </div>
+
+    <!-- Beat 03: Editorial Paper Light Contrast Band (#F5F5F7) -->
     <section
       id="rules"
       data-beat="03"
       aria-labelledby="rules-heading"
-      class="relative scroll-mt-24 border-t border-white/[0.07] py-24 min-[900px]:py-32"
+      class="relative z-10 w-full scroll-mt-24 border-y border-[#0B0C0F]/10 bg-[#F5F5F7] py-24 text-[#0B0C0F] min-[900px]:py-32"
     >
-      <!-- Left-weighted readability scrim over the fixed 3D canvas -->
-      <div
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(110%_85%_at_50%_38%,rgba(0,0,0,0.9)_0%,rgba(0,0,0,0.76)_48%,rgba(0,0,0,0.52)_100%)] min-[900px]:bg-[radial-gradient(100%_85%_at_0%_42%,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.74)_40%,rgba(0,0,0,0.38)_72%,rgba(0,0,0,0.14)_100%)]"
-        data-rules-scrim
-        aria-hidden="true"
-      ></div>
-
-      <div
-        class="relative grid gap-12 min-[900px]:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] min-[900px]:gap-14 min-[1200px]:gap-20"
-      >
-        <!-- Sticky left column -->
-        <div class="min-[900px]:sticky min-[900px]:top-28 min-[900px]:self-start">
-          <p class="hud text-dim">{RULES.kicker}</p>
-          <h2
-            id="rules-heading"
-            class="mt-6 max-w-[11ch] font-display text-[clamp(2.4rem,4.2vw,4rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-paper"
-          >
-            {rulesTitleLead}<span class="text-chrome">{rulesTitleAccent}</span>
-          </h2>
-          <p class="mt-6 max-w-[34ch] text-[16px] leading-[1.65] text-ash min-[900px]:text-[17px]">
-            {RULES.subtitle}
-          </p>
-
-          <div class="mt-10 flex flex-wrap items-center gap-6 min-[900px]:mt-12">
-            <!-- 01 / 04 counter -->
-            <div
-              class="flex items-baseline gap-1.5 font-mono uppercase tracking-[0.08em]"
-              data-rules-counter
+      <div class="mx-auto max-w-[1280px] px-6 min-[900px]:px-10">
+        <div
+          class="relative grid gap-12 min-[900px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] min-[900px]:gap-14 min-[1200px]:gap-20"
+        >
+          <!-- Sticky left column -->
+          <div class="min-[900px]:sticky min-[900px]:top-28 min-[900px]:self-start">
+            <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#DB2777]">
+              {RULES.kicker}
+            </p>
+            <h2
+              id="rules-heading"
+              class="mt-6 max-w-[11ch] font-display text-[clamp(2.4rem,4.2vw,4rem)] font-semibold leading-[0.96] tracking-[-0.03em] text-[#0B0C0F]"
             >
-              <span data-rules-current class="text-[13px] tabular-nums text-paper">01</span>
-              <span class="text-[11px] text-dim">/ 04</span>
+              {rulesTitleLead}<span class="text-[#DB2777]">{rulesTitleAccent}</span>
+            </h2>
+            <p class="mt-6 max-w-[36ch] text-[16px] leading-[1.65] text-[#4B5563] min-[900px]:text-[17px]">
+              {RULES.subtitle}
+            </p>
+
+            <!-- Human studio voice note -->
+            <p
+              class="mt-6 max-w-[36ch] border-l border-[#0B0C0F]/[0.16] pl-4 text-[14.5px] font-medium leading-[1.55] text-[#0B0C0F]"
+            >
+              {RULES.builderLine}
+            </p>
+
+            <div class="mt-10 flex flex-wrap items-center gap-6 min-[900px]:mt-12">
+              <!-- 01 / 04 counter -->
+              <div
+                class="flex items-baseline gap-1.5 font-mono uppercase tracking-[0.08em]"
+                data-rules-counter
+              >
+                <span data-rules-current class="text-[13px] font-semibold tabular-nums text-[#DB2777]">01</span>
+                <span class="text-[11px] text-[#4B5563]">/ 04</span>
+              </div>
+
+              <!-- Vertical progress rail -->
+              <div
+                class="relative h-16 w-px bg-[#0B0C0F]/15"
+                data-rules-progress
+                aria-hidden="true"
+              >
+                <span
+                  data-rules-progress-fill
+                  class="absolute left-1/2 top-0 h-1/4 w-[2px] -translate-x-1/2 rounded-full bg-[#DB2777]"
+                ></span>
+              </div>
+
+              <!-- Geometric octagon accent (subtle logo nod, dial for active rule) -->
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                class="octagon-dial h-14 w-14 shrink-0 text-[#0B0C0F]/35"
+                data-rules-octagon
+                aria-hidden="true"
+              >
+                <path
+                  d="M32 8.5L49.6 15.8L55.2 32L49.6 48.2L32 55.5L14.4 48.2L8.8 32L14.4 15.8Z"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                ></path>
+                <path
+                  d="M32 20L41.5 32L32 44L22.5 32Z"
+                  stroke="#DB2777"
+                  stroke-width="1.25"
+                  opacity="0.85"
+                ></path>
+                <path
+                  d="M32 32V55.5"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                  opacity="0.45"
+                ></path>
+              </svg>
             </div>
-
-            <!-- Vertical progress rail -->
-            <div
-              class="relative h-16 w-px bg-white/[0.12]"
-              data-rules-progress
-              aria-hidden="true"
-            >
-              <span
-                data-rules-progress-fill
-                class="absolute left-1/2 top-0 h-1/4 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-paper to-zinc-300"
-              ></span>
-            </div>
-
-            <!-- Geometric octagon accent (subtle logo nod, dial for active rule) -->
-            <svg
-              viewBox="0 0 64 64"
-              fill="none"
-              class="octagon-dial h-14 w-14 shrink-0 text-white/30"
-              data-rules-octagon
-              aria-hidden="true"
-            >
-              <path
-                d="M32 8.5L49.6 15.8L55.2 32L49.6 48.2L32 55.5L14.4 48.2L8.8 32L14.4 15.8Z"
-                stroke="currentColor"
-                stroke-width="1"
-              ></path>
-              <path
-                d="M32 20L41.5 32L32 44L22.5 32Z"
-                stroke="currentColor"
-                stroke-width="1"
-                opacity="0.65"
-              ></path>
-              <path
-                d="M32 32V55.5"
-                stroke="currentColor"
-                stroke-width="1"
-                opacity="0.4"
-              ></path>
-            </svg>
           </div>
-        </div>
 
-        <!-- Scrolling rule rows -->
-        <ol class="relative flex flex-col" data-rules-list>
-          {
-            RULES.items.map((item, index) => (
-              <RuleRow item={item} index={index} />
-            ))
-          }
-        </ol>
+          <!-- Scrolling rule rows -->
+          <ol class="relative flex flex-col" data-rules-list>
+            {
+              RULES.items.map((item, index) => (
+                <RuleRow item={item} index={index} />
+              ))
+            }
+          </ol>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Beat 04: Footer -->
-  <Footer />
+  <!-- Beat 04: Footer (obsidian dark) -->
+  <Footer flushTop={true} />
 </BaseLayout>

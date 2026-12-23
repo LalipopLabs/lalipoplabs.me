@@ -1,136 +1,64 @@
 ---
-import CtaButton from './CtaButton.astro';
-import LogoWireframe from './LogoWireframe.astro';
-import { WHATS_NEXT } from '../data/site';
+import { LAB_STRIP } from '../data/site';
 
 interface Props {
   id?: string;
   class?: string;
 }
 
-const { id = WHATS_NEXT.id, class: className = '' } = Astro.props;
-const card = WHATS_NEXT;
+const { id = LAB_STRIP.id, class: className = '' } = Astro.props;
 ---
 
-<article
+<aside
   id={id}
   data-whats-next
+  aria-label="In the Lab"
   class:list={[
-    'whats-next-card spotlight group relative scroll-mt-24 overflow-hidden rounded-[28px] border border-white/[0.07] bg-obsidian-900/90 backdrop-blur-[8px] transition-[border-color] duration-300 hover:border-white/[0.15]',
+    'lab-strip flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-[20px] border border-dashed border-white/[0.14] bg-obsidian-900/75 px-5 py-3.5 backdrop-blur-[8px] transition-colors duration-200 hover:border-white/[0.24]',
     className,
   ]}
 >
-  <!-- Top edge glint -->
-  <span
-    class="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
-    aria-hidden="true"
-  ></span>
-
-  <div
-    class="relative grid gap-7 p-6 min-[560px]:p-8 min-[1000px]:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] min-[1000px]:items-stretch min-[1000px]:gap-8 min-[1200px]:p-10"
-  >
-    <!-- Copy column -->
-    <div class="flex min-w-0 flex-col justify-between gap-8">
-      <div>
-        <span class="hud text-dim">{card.kicker}</span>
-
-        <h2
-          class="mt-5 font-display text-[clamp(2.1rem,3.3vw,3.2rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-paper"
-        >
-          {card.title}
-        </h2>
-
-        <p class="mt-4 max-w-[44ch] text-[15px] leading-[1.62] text-ash">
-          {card.teaser}
-        </p>
-      </div>
-
-      <div>
-        <CtaButton
-          variant="secondary"
-          copyValue={card.cta.copyValue}
-          copyLabel={card.cta.copyLabel}
-        >
-          <span>{card.cta.label}</span>{' '}<span aria-hidden="true">{card.cta.arrow}</span>
-        </CtaButton>
-      </div>
-    </div>
-
-    <!-- Dashed hatch frame -->
-    <div
-      class="hatch relative flex min-h-[230px] min-w-0 items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-white/[0.14] bg-void/55 p-5 transition-colors duration-300 group-hover:border-white/[0.24] min-[1000px]:min-h-[260px]"
-      data-whats-next-frame
-    >
-      <!-- Corner ticks -->
-      <span class="pointer-events-none absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-white/25" aria-hidden="true"></span>
-      <span class="pointer-events-none absolute right-3 top-3 h-2.5 w-2.5 border-r border-t border-white/25" aria-hidden="true"></span>
-      <span class="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-white/25" aria-hidden="true"></span>
-      <span class="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-white/25" aria-hidden="true"></span>
-
-      <!-- Faint center guide -->
-      <span
-        class="pointer-events-none absolute left-1/2 top-1/2 h-px w-[130%] -translate-x-1/2 -translate-y-1/2 bg-white/[0.045]"
-        aria-hidden="true"
-      ></span>
-      <span
-        class="pointer-events-none absolute left-1/2 top-1/2 h-[130%] w-px -translate-x-1/2 -translate-y-1/2 bg-white/[0.045]"
-        aria-hidden="true"
-      ></span>
-
-      <!-- One-shot shimmer sweep (CSS hover + Phase 3B hook) -->
-      <span
-        class="wn-shimmer pointer-events-none absolute inset-y-0 left-0 w-2/3"
-        data-whats-next-shimmer
-        aria-hidden="true"
-      ></span>
-
-      <!-- Inline wireframe mark (prefixed ids: wn-outer, wn-inner, wn-ribs, wn-stem) -->
-      <div
-        class="relative text-paper/70 transition-colors duration-300 group-hover:text-paper"
-        data-whats-next-mark
-      >
-        <LogoWireframe
-          idPrefix="wn"
-          class="h-[200px] w-auto min-[1000px]:h-[210px] min-[1200px]:h-[236px]"
-        />
-      </div>
-    </div>
+  <div class="flex min-w-0 items-center gap-3">
+    <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+      <span class="lab-dot-ping absolute inline-flex h-full w-full rounded-full bg-white/45 opacity-60"></span>
+      <span class="relative inline-flex h-2 w-2 rounded-full bg-[#94A3B8]"></span>
+    </span>
+    <span class="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.12em] text-paper">
+      {LAB_STRIP.label}
+    </span>
+    <span class="hidden h-3.5 w-px bg-white/15 min-[560px]:inline-block" aria-hidden="true"></span>
+    <p class="truncate text-[13.5px] text-ash min-[560px]:whitespace-normal">
+      {LAB_STRIP.status}
+    </p>
   </div>
-</article>
+
+  <a
+    href={LAB_STRIP.ctaHref}
+    class="group inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-dim transition-colors duration-200 hover:text-paper"
+  >
+    <span>{LAB_STRIP.ctaLabel}</span>
+    <span
+      aria-hidden="true"
+      class="transition-transform duration-200 group-hover:translate-x-0.5"
+    >
+      →
+    </span>
+  </a>
+</aside>
 
 <style>
-  .wn-shimmer {
-    background: linear-gradient(
-      105deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.08) 30%,
-      rgba(255, 255, 255, 0.22) 50%,
-      rgba(255, 255, 255, 0.08) 70%,
-      transparent 100%
-    );
-    transform: translateX(-130%) skewX(-14deg);
-    opacity: 0;
-    will-change: transform, opacity;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .whats-next-card:hover .wn-shimmer,
-    .whats-next-card:focus-within .wn-shimmer {
-      animation: wn-sweep 1s cubic-bezier(0.22, 1, 0.36, 1) 1;
-    }
-  }
-
-  @keyframes wn-sweep {
+  @keyframes lab-ping {
     0% {
-      transform: translateX(-130%) skewX(-14deg);
-      opacity: 0;
+      transform: scale(1);
+      opacity: 0.7;
     }
-    14% {
-      opacity: 1;
-    }
+    70%,
     100% {
-      transform: translateX(260%) skewX(-14deg);
+      transform: scale(2.4);
       opacity: 0;
     }
+  }
+  .lab-dot-ping {
+    animation: lab-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
   }
 </style>

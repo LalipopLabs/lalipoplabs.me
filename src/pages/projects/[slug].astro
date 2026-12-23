@@ -1,0 +1,293 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CtaButton from '../../components/CtaButton.astro';
+import Footer from '../../components/Footer.astro';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('projects')).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return entries.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      project: entry,
+      nextProject: entries.length > 1 ? entries[(idx + 1) % entries.length] : null,
+    },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  nextProject: CollectionEntry<'projects'> | null;
+}
+
+const { project, nextProject } = Astro.props;
+const { data } = project;
+
+const statusLabel =
+  data.status === 'live'
+    ? 'Live'
+    : data.status === 'building'
+      ? 'In Development'
+      : 'Archived';
+
+const storeLinks = [
+  data.links.edge ? { label: 'Edge Add-ons', href: data.links.edge } : null,
+  data.links.firefox ? { label: 'Firefox AMO', href: data.links.firefox } : null,
+  data.links.chrome ? { label: 'Chrome Web Store', href: data.links.chrome } : null,
+  data.links.gitlab ? { label: 'GitLab', href: data.links.gitlab } : null,
+].filter((item): item is { label: string; href: string } => Boolean(item));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: data.title,
+  applicationCategory: data.category,
+  softwareVersion: data.version,
+  operatingSystem: data.platforms.join(', '),
+  description: data.summary,
+  url: data.links.website ?? `https://lalipoplabs.me/projects/${project.id}/`,
+  author: {
+    '@type': 'Organization',
+    name: 'LalipopLabs',
+    url: 'https://lalipoplabs.me',
+  },
+  sameAs: data.links.gitlab ? [data.links.gitlab] : undefined,
+};
+---
+
+<BaseLayout
+  title={`${data.title} ${data.version} — LalipopLabs`}
+  description={data.tagline}
+  canonicalPath={`/projects/${project.id}/`}
+  page="project-detail"
+  jsonLd={jsonLd}
+>
+  <main
+    id="main-content"
+    class="relative z-10 mx-auto max-w-[1280px] px-6 pt-28 min-[900px]:px-10 min-[900px]:pt-36"
+    style={`--proj-accent: ${data.accent};`}
+  >
+    <!-- Breadcrumb back link -->
+    <a
+      href="/projects"
+      class="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-dim transition-colors duration-200 hover:text-paper"
+    >
+      <span
+        aria-hidden="true"
+        class="transition-transform duration-200 group-hover:-translate-x-0.5"
+      >
+        ←
+      </span>
+      <span>All Projects</span>
+    </a>
+
+    <!-- Hero header -->
+    <header class="mt-8 border-b border-white/[0.08] pb-12 min-[900px]:mt-10 min-[900px]:pb-16">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="hud text-dim">{data.category}</span>
+        <span aria-hidden="true" class="text-white/20">·</span>
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-paper"
+        >
+          <span
+            class="h-1.5 w-1.5 rounded-full"
+            style={`background: ${data.status === 'live' ? data.accent : data.status === 'building' ? '#f472b6' : '#71717a'};`}
+            aria-hidden="true"
+          ></span>
+          <span>{data.version} · {statusLabel}</span>
+        </span>
+      </div>
+
+      <h1
+        class="mt-6 font-display text-[clamp(2.6rem,6.4vw,5.4rem)] font-bold leading-[0.92] tracking-[-0.03em] text-paper"
+      >
+        {data.title}
+      </h1>
+
+      <p class="mt-5 max-w-[34ch] font-display text-[clamp(1.2rem,2.2vw,1.65rem)] font-medium leading-[1.25] tracking-[-0.02em] text-paper/85">
+        {data.tagline}
+      </p>
+
+      <p class="mt-5 max-w-[66ch] text-[16px] leading-[1.68] text-ash min-[900px]:text-[17px]">
+        {data.summary}
+      </p>
+
+      <!-- Platforms row -->
+      <div class="mt-7 flex flex-wrap items-center gap-2">
+        <span class="hud mr-1 text-dim">Platforms</span>
+        {
+          data.platforms.map((platform) => (
+            <span class="rounded-full border border-white/[0.1] bg-obsidian-900 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-paper/85">
+              {platform}
+            </span>
+          ))
+        }
+      </div>
+
+      <!-- Action buttons -->
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+        {
+          data.links.website && (
+            <CtaButton variant="primary" href={data.links.website} external>
+              <span>Visit site</span>
+              <span aria-hidden="true">↗</span>
+            </CtaButton>
+          )
+        }
+        {
+          storeLinks.map((link) => (
+            <CtaButton variant="secondary" href={link.href} external>
+              <span>{link.label}</span>
+              <span aria-hidden="true" class="text-dim">↗</span>
+            </CtaButton>
+          ))
+        }
+      </div>
+    </header>
+
+    <!-- Visual Showcase Gallery (1280×800 banners) -->
+    {
+      data.gallery.length > 0 && (
+        <section aria-labelledby="gallery-heading" class="py-16 min-[900px]:py-24">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="hud text-dim">01 // Visual Showcase</p>
+              <h2
+                id="gallery-heading"
+                class="mt-3 font-display text-[clamp(1.75rem,3.2vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-paper"
+              >
+                Inside {data.title} {data.version}
+              </h2>
+            </div>
+            <p class="hud text-dim">{String(data.gallery.length).padStart(2, '0')} Views · 1280 × 800</p>
+          </div>
+
+          <div class="mt-10 grid gap-8 min-[900px]:grid-cols-2 min-[900px]:gap-9">
+            {data.gallery.map((shot, idx) => (
+              <figure class="group flex flex-col gap-3.5">
+                <div class="overflow-hidden rounded-[20px] border border-white/[0.1] bg-obsidian-900 shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-colors duration-300 group-hover:border-white/[0.22]">
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    width="1280"
+                    height="800"
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    class="block aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+                  />
+                </div>
+                <figcaption class="flex items-start gap-3 px-1">
+                  <span
+                    class="mt-0.5 shrink-0 font-mono text-[10.5px] tabular-nums tracking-[0.08em]"
+                    style={`color: ${data.accent};`}
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span class="text-[14px] leading-[1.55] text-ash">{shot.caption}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Engineering Highlights -->
+    {
+      data.highlights.length > 0 && (
+        <section
+          aria-labelledby="highlights-heading"
+          class="border-t border-white/[0.08] py-16 min-[900px]:py-24"
+        >
+          <p class="hud text-dim">02 // Engineering Highlights</p>
+          <h2
+            id="highlights-heading"
+            class="mt-3 font-display text-[clamp(1.75rem,3.2vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-paper"
+          >
+            Built sharp, end to end.
+          </h2>
+
+          <div class="mt-10 grid gap-px overflow-hidden rounded-[24px] border border-white/[0.08] bg-white/[0.08] min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
+            {data.highlights.map((item, idx) => (
+              <article class="flex flex-col gap-3 bg-obsidian-900 p-6 min-[900px]:p-7">
+                <span
+                  class="font-mono text-[10.5px] tabular-nums uppercase tracking-[0.1em]"
+                  style={`color: ${data.accent};`}
+                >
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <h3 class="font-display text-[19px] font-semibold leading-[1.18] tracking-[-0.02em] text-paper">
+                  {item.title}
+                </h3>
+                <p class="text-[14.5px] leading-[1.6] text-ash">{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Tech Stack -->
+    <section
+      aria-labelledby="stack-heading"
+      class="border-t border-white/[0.08] py-12 min-[900px]:py-16"
+    >
+      <div class="flex flex-col gap-5 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between">
+        <div>
+          <p class="hud text-dim">03 // Stack</p>
+          <h2 id="stack-heading" class="mt-2 font-display text-[20px] font-semibold text-paper">
+            Architecture & runtime
+          </h2>
+        </div>
+        <ul class="flex flex-wrap gap-2">
+          {
+            data.techStack.map((tech) => (
+              <li class="rounded-full border border-white/[0.1] bg-obsidian-900 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ash">
+                {tech}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Bottom navigation -->
+    <nav
+      aria-label="Project navigation"
+      class="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-10"
+    >
+      <CtaButton variant="secondary" href="/projects">
+        <span aria-hidden="true">←</span>
+        <span>Back to Projects</span>
+      </CtaButton>
+
+      {
+        nextProject ? (
+          <a
+            href={`/projects/${nextProject.id}`}
+            class="group inline-flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.08em] text-ash transition-colors hover:text-paper"
+          >
+            <span>Next: {nextProject.data.title}</span>
+            <span
+              aria-hidden="true"
+              class="transition-transform duration-200 group-hover:translate-x-0.5"
+            >
+              →
+            </span>
+          </a>
+        ) : (
+          data.links.website && (
+            <CtaButton variant="primary" href={data.links.website} external>
+              <span>Launch {data.title}</span>
+              <span aria-hidden="true">↗</span>
+            </CtaButton>
+          )
+        )
+      }
+    </nav>
+  </main>
+
+  <Footer />
+</BaseLayout>

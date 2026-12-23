@@ -1,290 +1,856 @@
 ---
-import { PRODUCTS } from '../data/site';
+const crates = [
+  { id: 'c1', dot: '#E5484D', titleW: '56%', pills: 3, target: false },
+  { id: 'c2', dot: '#82B4FF', titleW: '64%', pills: 4, target: true },
+  { id: 'c3', dot: '#34D399', titleW: '48%', pills: 2, target: false },
+  { id: 'c4', dot: '#F5A524', titleW: '60%', pills: 3, target: false },
+  { id: 'c5', dot: '#A78BFA', titleW: '44%', pills: 2, target: false },
+  { id: 'c6', dot: '#F472B6', titleW: '54%', pills: 3, target: false },
+] as const;
 
-const preview = PRODUCTS.tabcrate.preview;
-const version = PRODUCTS.tabcrate.version;
-
-const rows = preview.rows.map((row, index) => {
-  const [name, ...rest] = row.split(' · ');
-  return { name, meta: rest.join(' · '), index };
-});
+const openRows = [
+  { w: '74%', delayIdx: 0 },
+  { w: '58%', delayIdx: 1 },
+  { w: '82%', delayIdx: 2 },
+  { w: '66%', delayIdx: 3 },
+] as const;
 ---
 
 <div
-  class="tc-preview relative overflow-hidden rounded-[18px] border border-white/[0.09] bg-[#08090d] shadow-[0_28px_70px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.07)]"
-  data-tabcrate-preview
-  aria-hidden="true"
+  class="tc-stage"
+  data-tc-stage
+  data-tc-playing="true"
+  data-tc-inview="true"
+  data-tc-user-paused="false"
+  role="region"
+  aria-label="TabCrate save and restore workflow animation"
 >
-  <!-- Faint ice interior wash (TabCrate accent, top-left) -->
-  <div
-    class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(120%_100%_at_12%_0%,rgba(130,180,255,0.14),transparent_62%)]"
-  ></div>
-  <div class="tc-grid pointer-events-none absolute inset-0 opacity-70"></div>
-
-  <!-- Browser chrome header -->
-  <div
-    class="relative flex items-center justify-between gap-3 border-b border-white/[0.07] bg-white/[0.025] px-3.5 py-3"
-  >
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-1.5">
-        <span class="h-2 w-2 rounded-full border border-white/20"></span>
-        <span class="h-2 w-2 rounded-full border border-white/20"></span>
-        <span class="h-2 w-2 rounded-full border border-ice/45 bg-ice/15"></span>
-      </div>
-      <span class="h-4 w-px bg-white/10"></span>
-      <span class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ash">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="text-ice">
-          <path
-            d="M8 2.4L13.4 5L8 7.6L2.6 5L8 2.4ZM2.6 7.9L8 10.5L13.4 7.9M2.6 10.8L8 13.4L13.4 10.8"
-            stroke="currentColor"
-            stroke-width="1.1"
-            stroke-linejoin="round"
-          />
-        </svg>
-        TabCrate
-      </span>
+  <!-- Top Browser Chrome -->
+  <div class="tc-chrome">
+    <div class="tc-dots" aria-hidden="true">
+      <span class="tc-win-dot"></span>
+      <span class="tc-win-dot"></span>
+      <span class="tc-win-dot"></span>
     </div>
-    <span
-      class="rounded-full border border-white/[0.1] bg-white/[0.03] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-dim"
-    >
-      {version}
-    </span>
-  </div>
 
-  <!-- Local session strip -->
-  <div
-    class="relative flex items-center justify-between gap-2 border-b border-white/[0.06] px-3.5 py-2 font-mono text-[9.5px] uppercase tracking-[0.08em]"
-  >
-    <span class="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-dim">
-      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" class="shrink-0">
-        <rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6" stroke="currentColor" stroke-width="1.1" />
-        <path d="M5.4 7V5.1C5.4 3.7 6.6 2.6 8 2.6C9.4 2.6 10.6 3.7 10.6 5.1V7" stroke="currentColor" stroke-width="1.1" />
-      </svg>
-      <span>crate://local · 0 net</span>
-    </span>
-    <span class="flex shrink-0 items-center gap-1.5 text-ice/90">
-      <span class="h-1 w-1 rounded-full bg-ice"></span>
-      ON-DEVICE
-    </span>
-  </div>
+    <div class="tc-url-pill" aria-hidden="true">
+      <span class="tc-url-bar"></span>
+    </div>
 
-  <!-- Crate rows -->
-  <div class="relative flex flex-col gap-1.5 p-3">
-    {
-      rows.map((row) => (
-        <div
-          class:list={[
-            'tc-row group/row flex items-center gap-2.5 rounded-[12px] border px-2.5 py-2.5',
-            row.index === 0
-              ? 'tc-row-active border-ice/25 bg-ice/[0.06]'
-              : 'border-white/[0.06] bg-white/[0.02]',
-          ]}
-          data-preview-row
-          data-active={row.index === 0 ? 'true' : undefined}
-        >
-          <span
-            class:list={[
-              'flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border',
-              row.index === 0
-                ? 'border-ice/25 bg-ice/[0.1] text-ice'
-                : 'border-white/[0.08] bg-white/[0.03] text-ash',
-            ]}
-          >
-            {row.index === 0 && (
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M8 2.6L13.4 5.2L8 7.8L2.6 5.2L8 2.6ZM2.6 8.1L8 10.7L13.4 8.1M2.6 11L8 13.6L13.4 11"
-                  stroke="currentColor"
-                  stroke-width="1.1"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            )}
-            {row.index === 1 && (
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M3.4 5.2L6.8 8.2L3.4 11.2M8.6 11.2H12.8"
-                  stroke="currentColor"
-                  stroke-width="1.2"
-                  stroke-linecap="square"
-                />
-              </svg>
-            )}
-            {row.index === 2 && (
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M4.6 2.8H11.4V13.4L8 11L4.6 13.4V2.8Z"
-                  stroke="currentColor"
-                  stroke-width="1.1"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            )}
-          </span>
-
-          <span class="min-w-0 flex-1">
-            <span class="block truncate text-[13px] font-medium leading-tight tracking-[-0.01em] text-paper">
-              {row.name}
-            </span>
-            <span class="mt-1 block truncate font-mono text-[9.5px] uppercase leading-none tracking-[0.06em] text-dim">
-              {row.meta}
-            </span>
-          </span>
-
-          <span
-            class:list={[
-              'tc-row-arrow flex shrink-0 items-center text-dim transition-all duration-200',
-              row.index === 0 ? 'text-ice/70' : 'opacity-50 group-hover/row:opacity-100',
-            ]}
-          >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2.5 6H9.5M6.5 3L9.5 6L6.5 9" stroke="currentColor" stroke-width="1.2" />
-            </svg>
-          </span>
-        </div>
-      ))
-    }
-  </div>
-
-  <!-- Actions -->
-  <div class="relative flex flex-wrap gap-2 px-3 pb-3">
     <button
       type="button"
-      tabindex="-1"
-      class="tc-btn tc-btn-primary"
-      data-preview-action="save-window"
+      class="tc-toggle"
+      data-tc-toggle
+      aria-label="Pause preview animation"
+      aria-pressed="false"
     >
-      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <rect x="2.4" y="3.2" width="11.2" height="9.6" rx="2" stroke="currentColor" stroke-width="1.3" />
-        <path d="M8 5.9V10.1M5.9 8H10.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+      <svg class="tc-icon tc-icon-pause" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <rect x="2.2" y="1.8" width="2.5" height="8.4" rx="0.8" fill="currentColor" />
+        <rect x="7.3" y="1.8" width="2.5" height="8.4" rx="0.8" fill="currentColor" />
       </svg>
-      <span>{preview.saveLabel}</span>
-    </button>
-    <button
-      type="button"
-      tabindex="-1"
-      class="tc-btn tc-btn-secondary"
-      data-preview-action="import-toby"
-    >
-      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path
-          d="M8 2.6V9.6M5 6.7L8 9.7L11 6.7M3 11.4V13.2H13V11.4"
-          stroke="currentColor"
-          stroke-width="1.3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
+      <svg class="tc-icon tc-icon-play" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M3 1.9L10 6L3 10.1V1.9Z" fill="currentColor" />
       </svg>
-      <span>{preview.importLabel}</span>
     </button>
   </div>
 
-  <!-- Sync status strip -->
-  <div
-    class="relative flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-t border-white/[0.07] bg-void/50 px-3.5 py-2.5"
-  >
-    <span class="flex min-w-0 items-center gap-1.5 font-mono text-[9px] tracking-[0.01em] text-dim">
-      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" class="shrink-0" aria-hidden="true">
+  <!-- Abstract Text-Free Workspace Canvas -->
+  <div class="tc-canvas" data-tc-canvas>
+    <!-- Main Crate Grid (~72%) -->
+    <div class="tc-main" aria-hidden="true">
+      <div class="tc-toolbar">
+        <span class="tc-toolbar-skel"></span>
+        <span class="tc-save-btn" data-tc-save-btn>
+          <span class="tc-save-ripple"></span>
+          <span class="tc-save-label">Save All</span>
+        </span>
+      </div>
+
+      <div class="tc-grid">
+        {
+          crates.map((crate) => (
+            <div
+              class:list={['tc-crate', crate.target && 'tc-crate-target']}
+              data-tc-target-crate={crate.target ? 'true' : undefined}
+            >
+              {crate.target && <span class="tc-crate-ripple"></span>}
+              <div class="tc-crate-top">
+                <span class="tc-crate-dot" style={`background:${crate.dot};`}></span>
+                <span class="tc-crate-title" style={`width:${crate.titleW};`}></span>
+              </div>
+              <div class="tc-crate-slots">
+                {Array.from({ length: crate.pills }).map((_, slotIdx) => (
+                  <span
+                    class:list={['tc-slot', crate.target && 'tc-slot-target']}
+                    style={crate.target ? `--slot-i:${slotIdx};` : undefined}
+                  ></span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Open Tabs Rail (~28%) -->
+    <div class="tc-rail" aria-hidden="true">
+      <div class="tc-rail-head">
+        <span class="tc-rail-skel"></span>
+        <span class="tc-rail-dot"></span>
+      </div>
+      <div class="tc-rail-list">
+        {
+          openRows.map((row) => (
+            <div class="tc-tab-row" style={`--row-i:${row.delayIdx};`}>
+              <span class="tc-tab-icon"></span>
+              <span class="tc-tab-bar" style={`width:${row.w};`}></span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Choreographed SVG Pointer Cursor -->
+    <div class="tc-cursor" data-tc-cursor aria-hidden="true">
+      <svg width="18" height="20" viewBox="0 0 18 20" fill="none">
         <path
-          d="M4.3 12H11.4C12.8 12 13.8 10.9 13.8 9.6C13.8 8.4 12.9 7.4 11.7 7.3C11.3 5.4 9.7 4.1 7.8 4.1C5.9 4.1 4.3 5.5 4 7.4C2.7 7.6 1.8 8.7 1.8 10C1.8 11.1 2.9 12 4.3 12Z"
-          stroke="currentColor"
-          stroke-width="1.1"
+          d="M2.2 1.8L15.4 9.7L9.3 11.2L6.6 17.2L2.2 1.8Z"
+          fill="#FFFFFF"
+          stroke="#0B0C0F"
+          stroke-width="1.35"
           stroke-linejoin="round"
         />
       </svg>
-      <span class="whitespace-nowrap">{preview.syncStatus}</span>
-    </span>
-    <span class="flex shrink-0 items-center gap-1.5">
-      <span
-        class="relative flex h-[14px] w-[26px] items-center rounded-full border border-white/[0.14] bg-white/[0.04] p-[2px]"
-      >
-        <span class="h-full w-[9px] rounded-full bg-dim"></span>
-      </span>
-      <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-dim">{preview.syncFlag}</span>
-    </span>
+    </div>
+
+    <!-- Floating Bottom-Center Dark Glass Caption Pill -->
+    <div class="tc-caption-wrap" aria-hidden="true">
+      <div class="tc-caption">
+        <span class="tc-caption-text tc-cap-save">
+          <span class="tc-cap-dot"></span>
+          <span>Save an entire window in one click.</span>
+        </span>
+        <span class="tc-caption-text tc-cap-restore">
+          <span class="tc-cap-dot"></span>
+          <span>Restore a whole window in one click.</span>
+        </span>
+      </div>
+    </div>
   </div>
 </div>
 
+<script>
+  function initTabCrateLoop() {
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll<HTMLElement>('[data-tc-stage]').forEach((stage) => {
+      if (stage.dataset.tcBound === 'true') return;
+      stage.dataset.tcBound = 'true';
+
+      const canvas = stage.querySelector<HTMLElement>('[data-tc-canvas]');
+      const saveBtn = stage.querySelector<HTMLElement>('[data-tc-save-btn]');
+      const targetCrate = stage.querySelector<HTMLElement>('[data-tc-target-crate]');
+      const toggleBtn = stage.querySelector<HTMLButtonElement>('[data-tc-toggle]');
+      if (!canvas || !saveBtn || !targetCrate || !toggleBtn) return;
+
+      let userPaused = reducedQuery.matches;
+      let inView = true;
+
+      const syncPlayback = () => {
+        const shouldPlay = !userPaused && inView;
+        stage.dataset.tcUserPaused = userPaused ? 'true' : 'false';
+        stage.dataset.tcInview = inView ? 'true' : 'false';
+        stage.dataset.tcPlaying = shouldPlay ? 'true' : 'false';
+        toggleBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+        toggleBtn.setAttribute(
+          'aria-label',
+          userPaused ? 'Play preview animation' : 'Pause preview animation',
+        );
+      };
+
+      const updateCursorCoords = () => {
+        const cRect = canvas.getBoundingClientRect();
+        if (cRect.width === 0 || cRect.height === 0) return;
+
+        const sRect = saveBtn.getBoundingClientRect();
+        const tRect = targetCrate.getBoundingClientRect();
+
+        const saveX = sRect.left - cRect.left + sRect.width * 0.56;
+        const saveY = sRect.top - cRect.top + sRect.height * 0.58;
+        const crateX = tRect.left - cRect.left + tRect.width * 0.54;
+        const crateY = tRect.top - cRect.top + tRect.height * 0.58;
+        const idleX = cRect.width * 0.52;
+        const idleY = cRect.height * 0.68;
+
+        stage.style.setProperty('--cx-save', `${saveX.toFixed(1)}px`);
+        stage.style.setProperty('--cy-save', `${saveY.toFixed(1)}px`);
+        stage.style.setProperty('--cx-crate', `${crateX.toFixed(1)}px`);
+        stage.style.setProperty('--cy-crate', `${crateY.toFixed(1)}px`);
+        stage.style.setProperty('--cx-idle', `${idleX.toFixed(1)}px`);
+        stage.style.setProperty('--cy-idle', `${idleY.toFixed(1)}px`);
+      };
+
+      toggleBtn.addEventListener('click', () => {
+        userPaused = !userPaused;
+        if (!userPaused) {
+          stage.dataset.tcUserOverride = 'true';
+        }
+        syncPlayback();
+      });
+
+      const onReducedChange = (e: MediaQueryListEvent) => {
+        if (e.matches) {
+          userPaused = true;
+          delete stage.dataset.tcUserOverride;
+          syncPlayback();
+        }
+      };
+      if (typeof reducedQuery.addEventListener === 'function') {
+        reducedQuery.addEventListener('change', onReducedChange);
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              inView = entry.isIntersecting;
+            }
+            syncPlayback();
+          },
+          { threshold: 0.15 },
+        );
+        io.observe(stage);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(updateCursorCoords);
+        ro.observe(canvas);
+      } else {
+        window.addEventListener('resize', updateCursorCoords);
+      }
+
+      updateCursorCoords();
+      syncPlayback();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTabCrateLoop, { once: true });
+  } else {
+    initTabCrateLoop();
+  }
+</script>
+
 <style>
-  .tc-grid {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-    background-size: 26px 26px;
+  .tc-stage {
+    --tc-dur: 7s;
+    --cx-idle: 260px;
+    --cy-idle: 185px;
+    --cx-save: 310px;
+    --cy-save: 28px;
+    --cx-crate: 180px;
+    --cy-crate: 92px;
+
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0d0f14;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 26px 65px rgba(0, 0, 0, 0.56);
   }
 
-  .tc-row {
-    transition:
-      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.24s ease,
-      background-color 0.24s ease;
+  /* Browser Chrome Header */
+  .tc-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 38px;
+    padding: 0 12px 0 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.015);
   }
 
-  .tc-row-arrow {
-    transform: translateX(0);
-    transition:
-      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.24s ease,
-      color 0.24s ease;
+  .tc-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 48px;
   }
 
-  .tc-btn {
-    display: inline-flex;
-    flex: 1 1 0;
-    min-width: max-content;
+  .tc-win-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .tc-url-pill {
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    border-radius: 999px;
-    padding: 0.55rem 0.7rem;
-    font-size: 11.5px;
-    font-weight: 500;
-    letter-spacing: -0.005em;
+    flex: 1;
+    max-width: 180px;
+    height: 18px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0 12px;
+  }
+
+  .tc-url-bar {
+    width: 58%;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .tc-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.72);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+  .tc-toggle:hover {
+    border-color: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+  }
+
+  .tc-icon-play {
+    display: none;
+  }
+  .tc-stage[data-tc-user-paused='true'] .tc-icon-pause {
+    display: none;
+  }
+  .tc-stage[data-tc-user-paused='true'] .tc-icon-play {
+    display: block;
+    transform: translateX(0.5px);
+  }
+
+  /* Abstract Skeleton Canvas */
+  .tc-canvas {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 72%) minmax(0, 28%);
+    min-height: 266px;
+  }
+
+  /* Main Crate Grid (~72%) */
+  .tc-main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 16px 56px;
+    min-width: 0;
+  }
+
+  .tc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tc-toolbar-skel {
+    width: 96px;
+    height: 7px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .tc-save-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    background: #82b4ff;
+    color: #090b10;
+    box-shadow:
+      0 0 0 1px rgba(130, 180, 255, 0.45),
+      0 0 18px rgba(130, 180, 255, 0.28);
+    will-change: transform, opacity;
+    animation: tc-save-press var(--tc-dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .tc-save-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     line-height: 1;
     white-space: nowrap;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .tc-btn-primary {
-    background: #ffffff;
-    color: #000000;
-    border: 1px solid rgba(255, 255, 255, 0.9);
+  .tc-save-ripple {
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(130, 180, 255, 0.85);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: tc-save-ripple var(--tc-dur) ease-out infinite;
   }
 
-  .tc-btn-secondary {
+  /* 3x2 Crate Grid */
+  .tc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tc-crate {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 76px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.065);
+    background: rgba(255, 255, 255, 0.025);
+    padding: 11px 10px 10px;
+    min-width: 0;
+  }
+
+  .tc-crate-target {
+    will-change: transform, opacity;
+    animation: tc-crate-focus var(--tc-dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .tc-crate-target::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid rgba(130, 180, 255, 0.72);
+    box-shadow:
+      inset 0 0 18px rgba(130, 180, 255, 0.14),
+      0 0 22px rgba(130, 180, 255, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+    animation: tc-crate-rim var(--tc-dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .tc-crate-ripple {
+    position: absolute;
+    inset: -2px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(130, 180, 255, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: tc-crate-ripple var(--tc-dur) ease-out infinite;
+  }
+
+  .tc-crate-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tc-crate-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 9999px;
+    opacity: 0.85;
+  }
+
+  .tc-crate-title {
+    height: 5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  .tc-crate-slots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tc-slot {
+    width: 14px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .tc-slot-target {
+    background: #82b4ff;
+    opacity: 0.2;
+    transform-origin: center;
+    will-change: transform, opacity;
+    animation: tc-slot-pop var(--tc-dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation-delay: calc(var(--slot-i, 0) * 55ms);
+  }
+
+  /* Open Tabs Rail (~28%) */
+  .tc-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.065);
+    background: rgba(255, 255, 255, 0.014);
+    padding: 16px 12px 56px;
+    min-width: 0;
+  }
+
+  .tc-rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 26px;
+  }
+
+  .tc-rail-skel {
+    width: 58%;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .tc-rail-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(130, 180, 255, 0.72);
+    flex: none;
+  }
+
+  .tc-rail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tc-tab-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     background: rgba(255, 255, 255, 0.03);
-    color: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    will-change: transform, opacity;
+    animation: tc-row-cycle var(--tc-dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation-delay: calc(var(--row-i, 0) * 45ms);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .tc-row:not(.tc-row-active):hover {
-      transform: translateX(3px);
-      border-color: rgba(255, 255, 255, 0.18);
-      background-color: rgba(255, 255, 255, 0.05);
-    }
+  .tc-tab-icon {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.16);
+  }
 
-    .tc-row-active:hover {
-      border-color: rgba(130, 180, 255, 0.42);
-      background-color: rgba(130, 180, 255, 0.09);
-    }
+  .tc-tab-bar {
+    height: 4.5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+  }
 
-    .tc-row:hover .tc-row-arrow {
-      transform: translateX(2px);
-    }
+  /* Minimal SVG Cursor */
+  .tc-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+    transform-origin: 2px 2px;
+    will-change: transform, opacity;
+    animation: tc-cursor-path var(--tc-dur) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
 
-    .tc-btn-primary:hover {
-      background: #dcebff;
-      border-color: #dcebff;
-    }
+  /* Floating Bottom-Center Caption Pill */
+  .tc-caption-wrap {
+    position: absolute;
+    inset-inline: 12px;
+    bottom: 13px;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
 
-    .tc-btn-secondary:hover {
-      border-color: rgba(255, 255, 255, 0.26);
-      background-color: rgba(255, 255, 255, 0.07);
+  .tc-caption {
+    position: relative;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(11, 13, 18, 0.86);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    padding: 6px 13px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .tc-caption-text {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.88);
+    white-space: nowrap;
+    will-change: opacity, transform;
+  }
+
+  .tc-cap-dot {
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 9999px;
+    background: #82b4ff;
+  }
+
+  .tc-cap-save {
+    animation: tc-cap-save var(--tc-dur) ease infinite;
+  }
+  .tc-cap-restore {
+    opacity: 0;
+    animation: tc-cap-restore var(--tc-dur) ease infinite;
+  }
+
+  /* Pause animation when out of view or user-paused */
+  .tc-stage[data-tc-playing='false'] .tc-save-btn,
+  .tc-stage[data-tc-playing='false'] .tc-save-ripple,
+  .tc-stage[data-tc-playing='false'] .tc-crate-target,
+  .tc-stage[data-tc-playing='false'] .tc-crate-target::before,
+  .tc-stage[data-tc-playing='false'] .tc-crate-ripple,
+  .tc-stage[data-tc-playing='false'] .tc-slot-target,
+  .tc-stage[data-tc-playing='false'] .tc-tab-row,
+  .tc-stage[data-tc-playing='false'] .tc-cursor,
+  .tc-stage[data-tc-playing='false'] .tc-cap-save,
+  .tc-stage[data-tc-playing='false'] .tc-cap-restore {
+    animation-play-state: paused;
+  }
+
+  /* -------------------------------------------------------------------------
+     7s Seamless Choreographed Keyframes (GPU-composited transform/opacity)
+  ------------------------------------------------------------------------- */
+  @keyframes tc-cursor-path {
+    0% {
+      opacity: 0.92;
+      transform: translate3d(var(--cx-idle), var(--cy-idle), 0) scale(1);
+    }
+    17% {
+      opacity: 1;
+      transform: translate3d(var(--cx-save), var(--cy-save), 0) scale(1);
+    }
+    21% {
+      transform: translate3d(var(--cx-save), var(--cy-save), 0) scale(0.84);
+    }
+    26% {
+      transform: translate3d(var(--cx-save), var(--cy-save), 0) scale(1);
+    }
+    46% {
+      transform: translate3d(var(--cx-save), var(--cy-save), 0) scale(1);
+    }
+    64% {
+      transform: translate3d(var(--cx-crate), var(--cy-crate), 0) scale(1);
+    }
+    68% {
+      transform: translate3d(var(--cx-crate), var(--cy-crate), 0) scale(0.84);
+    }
+    73% {
+      transform: translate3d(var(--cx-crate), var(--cy-crate), 0) scale(1);
+    }
+    90% {
+      transform: translate3d(var(--cx-crate), var(--cy-crate), 0) scale(1);
+    }
+    100% {
+      opacity: 0.92;
+      transform: translate3d(var(--cx-idle), var(--cy-idle), 0) scale(1);
+    }
+  }
+
+  @keyframes tc-save-press {
+    0%, 19% {
+      transform: scale(1);
+    }
+    22% {
+      transform: scale(0.93);
+    }
+    27%, 100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes tc-save-ripple {
+    0%, 20% {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    22% {
+      opacity: 0.85;
+      transform: scale(0.98);
+    }
+    34%, 100% {
+      opacity: 0;
+      transform: scale(1.28);
+    }
+  }
+
+  @keyframes tc-crate-focus {
+    0%, 66% {
+      transform: scale(1);
+    }
+    69% {
+      transform: scale(0.965);
+    }
+    74%, 100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes tc-crate-rim {
+    0%, 24% {
+      opacity: 0;
+    }
+    33%, 68% {
+      opacity: 1;
+    }
+    80%, 100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tc-crate-ripple {
+    0%, 67% {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    69% {
+      opacity: 0.72;
+      transform: scale(1);
+    }
+    82%, 100% {
+      opacity: 0;
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes tc-slot-pop {
+    0%, 26% {
+      opacity: 0.18;
+      transform: scale(0.82);
+    }
+    35%, 69% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    80%, 100% {
+      opacity: 0.18;
+      transform: scale(0.82);
+    }
+  }
+
+  @keyframes tc-row-cycle {
+    0%, 23% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    36%, 70% {
+      opacity: 0.08;
+      transform: translate3d(-16px, 0, 0) scale(0.92);
+    }
+    82%, 100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes tc-cap-save {
+    0%, 45% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    49%, 95% {
+      opacity: 0;
+      transform: translate3d(0, -3px, 0);
+    }
+    99%, 100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes tc-cap-restore {
+    0%, 49% {
+      opacity: 0;
+      transform: translate3d(0, 3px, 0);
+    }
+    53%, 91% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    95%, 100% {
+      opacity: 0;
+      transform: translate3d(0, 3px, 0);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .tc-canvas {
+      grid-template-columns: minmax(0, 70%) minmax(0, 30%);
+      min-height: 236px;
+    }
+    .tc-main {
+      padding: 13px 11px 52px;
+      gap: 11px;
+    }
+    .tc-grid {
+      gap: 7px;
+    }
+    .tc-crate {
+      min-height: 62px;
+      padding: 9px 8px 8px;
+      gap: 14px;
+    }
+    .tc-slot {
+      width: 9px;
+      height: 5px;
+    }
+    .tc-rail {
+      padding: 13px 8px 52px;
+      gap: 10px;
+    }
+    .tc-tab-row {
+      height: 23px;
+      padding: 0 6px;
+      gap: 5px;
+    }
+    .tc-caption-text {
+      font-size: 8.5px;
+      gap: 6px;
+    }
+    .tc-toolbar-skel {
+      width: 56px;
     }
   }
 </style>

@@ -1,32 +1,39 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import * as THREE from 'three';
+import {
+  AdditiveBlending,
+  Color,
+  LineBasicMaterial,
+  MathUtils,
+  type BufferGeometry,
+  type LineSegments,
+} from 'three';
 import { lollipopState } from '../lib/lollipopState';
 
 interface WireframeSkeletonProps {
-  edgesGeometry: THREE.BufferGeometry;
+  edgesGeometry: BufferGeometry;
   /** Kept optional for compatibility with LollipopScene.tsx; intentionally unrendered. */
-  logoGeometry?: THREE.BufferGeometry;
+  logoGeometry?: BufferGeometry;
 }
 
-const SILVER_WHITE = new THREE.Color('#e4e4e7');
-const PURE_WHITE = new THREE.Color('#ffffff');
-const ICE_ACCENT = new THREE.Color('#82b4ff');
-const PRISM_COLOR = new THREE.Color();
-const BASE_COLOR = new THREE.Color();
-const WORK_COLOR = new THREE.Color();
+const SILVER_WHITE = new Color('#e4e4e7');
+const PURE_WHITE = new Color('#ffffff');
+const ICE_ACCENT = new Color('#82b4ff');
+const PRISM_COLOR = new Color();
+const BASE_COLOR = new Color();
+const WORK_COLOR = new Color();
 
 export function WireframeSkeleton({ edgesGeometry }: WireframeSkeletonProps) {
-  const lineRef = useRef<THREE.LineSegments | null>(null);
+  const lineRef = useRef<LineSegments | null>(null);
   const elapsedRef = useRef(0);
 
   const outerMat = useMemo(
     () =>
-      new THREE.LineBasicMaterial({
+      new LineBasicMaterial({
         color: '#e4e4e7',
         transparent: true,
         opacity: 0.14,
-        blending: THREE.AdditiveBlending,
+        blending: AdditiveBlending,
         depthTest: true,
         depthWrite: false,
       }),
@@ -41,7 +48,7 @@ export function WireframeSkeleton({ edgesGeometry }: WireframeSkeletonProps) {
 
   useFrame((_, rawDelta) => {
     const lines = lineRef.current;
-    const baseOpacity = THREE.MathUtils.clamp(
+    const baseOpacity = MathUtils.clamp(
       lollipopState.wireOpacity * lollipopState.introOpacity,
       0,
       1,
@@ -55,12 +62,12 @@ export function WireframeSkeleton({ edgesGeometry }: WireframeSkeletonProps) {
 
     // Restrained specular edge accents on front facets during Beats 00-01,
     // ramping cleanly to crisp pure-white monochrome lines during Beat 02 X-ray.
-    const xray = 1 - THREE.MathUtils.smoothstep(lollipopState.glassOpacity, 0.08, 0.65);
-    const edgeGain = THREE.MathUtils.lerp(0.32, 0.88, xray);
+    const xray = 1 - MathUtils.smoothstep(lollipopState.glassOpacity, 0.08, 0.65);
+    const edgeGain = MathUtils.lerp(0.32, 0.88, xray);
     outerMat.opacity = Math.min(0.9, baseOpacity * edgeGain);
 
-    const blue = THREE.MathUtils.clamp(lollipopState.blueMix, 0, 1);
-    const prism = THREE.MathUtils.clamp(lollipopState.prismMix, 0, 1);
+    const blue = MathUtils.clamp(lollipopState.blueMix, 0, 1);
+    const prism = MathUtils.clamp(lollipopState.prismMix, 0, 1);
     const hue = (elapsedRef.current * 0.09 + 0.12) % 1;
     PRISM_COLOR.setHSL(hue, 0.48, 0.8);
 

@@ -1,10 +1,17 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import * as THREE from 'three';
+import {
+  AdditiveBlending,
+  FrontSide,
+  MathUtils,
+  ShaderMaterial,
+  type BufferGeometry,
+  type Mesh,
+} from 'three';
 import { lollipopState } from '../lib/lollipopState';
 
 interface ScanlineShellProps {
-  geometry: THREE.BufferGeometry;
+  geometry: BufferGeometry;
 }
 
 const VERTEX_SHADER = /* glsl */ `
@@ -62,12 +69,12 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 export function ScanlineShell({ geometry }: ScanlineShellProps) {
-  const meshRef = useRef<THREE.Mesh | null>(null);
+  const meshRef = useRef<Mesh | null>(null);
   const elapsedRef = useRef(0);
 
   const material = useMemo(
     () =>
-      new THREE.ShaderMaterial({
+      new ShaderMaterial({
         vertexShader: VERTEX_SHADER,
         fragmentShader: FRAGMENT_SHADER,
         uniforms: {
@@ -80,8 +87,8 @@ export function ScanlineShell({ geometry }: ScanlineShellProps) {
         transparent: true,
         depthTest: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.FrontSide,
+        blending: AdditiveBlending,
+        side: FrontSide,
       }),
     [],
   );
@@ -94,7 +101,7 @@ export function ScanlineShell({ geometry }: ScanlineShellProps) {
 
   useFrame((_, rawDelta) => {
     const mesh = meshRef.current;
-    const opacity = THREE.MathUtils.clamp(
+    const opacity = MathUtils.clamp(
       lollipopState.scanlineOpacity * lollipopState.introOpacity,
       0,
       1,

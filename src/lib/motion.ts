@@ -50,12 +50,11 @@ export function splitReveal(
 
   const split = SplitText.create(target, {
     type: 'lines',
-    mask: 'lines',
     linesClass: 'split-line',
   });
 
   const tween = gsap.from(split.lines, {
-    yPercent: 108,
+    y: 16,
     duration,
     stagger,
     ease,

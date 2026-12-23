@@ -25,7 +25,26 @@ export function initNav(): () => void {
 
   if (header) {
     let lastY = window.scrollY;
+    const lightBand = document.getElementById('rules');
+    const NAV_PROBE_Y = 48;
+
+    const updateNavTheme = () => {
+      if (!lightBand) {
+        if (header.dataset.navTheme !== 'dark') {
+          header.dataset.navTheme = 'dark';
+        }
+        return;
+      }
+      const rect = lightBand.getBoundingClientRect();
+      const isOverLight = rect.top <= NAV_PROBE_Y && rect.bottom > NAV_PROBE_Y;
+      const nextTheme = isOverLight ? 'light' : 'dark';
+      if (header.dataset.navTheme !== nextTheme) {
+        header.dataset.navTheme = nextTheme;
+      }
+    };
+
     const handleScroll = (currentY = window.scrollY) => {
+      updateNavTheme();
       if (currentY < 80 || dropdownOpen || drawerOpen) {
         setHeaderHidden(false);
         lastY = currentY;
@@ -40,15 +59,19 @@ export function initNav(): () => void {
     const lenis = getLenis();
     const onLenisScroll = ({ scroll }: { scroll: number }) => handleScroll(scroll);
     const onWindowScroll = () => handleScroll(window.scrollY);
+    const onResize = () => updateNavTheme();
 
     lenis?.on('scroll', onLenisScroll);
     window.addEventListener('scroll', onWindowScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     handleScroll(window.scrollY);
 
     cleanups.push(() => {
       lenis?.off('scroll', onLenisScroll);
       window.removeEventListener('scroll', onWindowScroll);
+      window.removeEventListener('resize', onResize);
       setHeaderHidden(false);
+      header.dataset.navTheme = 'dark';
     });
   }
 

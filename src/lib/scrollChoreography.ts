@@ -1,5 +1,7 @@
+import { getLenis } from './lenis';
 import {
   type LollipopState,
+  lollipopState,
   lollipopTarget,
   resetLollipopState,
   snapLollipopToTarget,
@@ -13,7 +15,7 @@ import {
   splitReveal,
 } from './motion';
 
-type LollipopPose = Omit<LollipopState, 'introScale'>;
+type LollipopPose = Omit<LollipopState, 'introScale' | 'accentHex' | 'accentMix'>;
 
 function lerpPose(a: LollipopPose, b: LollipopPose, t: number): void {
   const k = Math.min(1, Math.max(0, t));
@@ -26,7 +28,9 @@ function lerpPose(a: LollipopPose, b: LollipopPose, t: number): void {
   lollipopTarget.scale = a.scale + (b.scale - a.scale) * k;
   lollipopTarget.glassOpacity = a.glassOpacity + (b.glassOpacity - a.glassOpacity) * k;
   lollipopTarget.wireOpacity = a.wireOpacity + (b.wireOpacity - a.wireOpacity) * k;
-  lollipopTarget.blueMix = a.blueMix + (b.blueMix - a.blueMix) * k;
+  const blend = a.blueMix + (b.blueMix - a.blueMix) * k;
+  lollipopTarget.blueMix = blend;
+  lollipopTarget.accentMix = blend;
   lollipopTarget.prismMix = a.prismMix + (b.prismMix - a.prismMix) * k;
   lollipopTarget.scanlineOpacity =
     a.scanlineOpacity + (b.scanlineOpacity - a.scanlineOpacity) * k;
@@ -100,7 +104,32 @@ export function initScrollChoreography(): () => void {
   const reduced = prefersReducedMotion();
   const cleanups: Array<() => void> = [];
 
+  const scrollIndicator = document.querySelector<HTMLElement>('[data-scroll-indicator]');
   const tabcrate = document.getElementById('tabcrate');
+  const productAccent = tabcrate?.dataset.productAccent?.trim() || '#82B4FF';
+  lollipopTarget.accentHex = productAccent;
+  lollipopState.accentHex = productAccent;
+
+  if (scrollIndicator) {
+    const updateScrollIndicator = (scrollY = window.scrollY) => {
+      const next = scrollY > 40 ? 'true' : 'false';
+      if (scrollIndicator.dataset.scrolled !== next) {
+        scrollIndicator.dataset.scrolled = next;
+      }
+    };
+    const lenis = getLenis();
+    const onLenisScroll = ({ scroll }: { scroll: number }) => updateScrollIndicator(scroll);
+    const onWindowScroll = () => updateScrollIndicator(window.scrollY);
+
+    lenis?.on('scroll', onLenisScroll);
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    updateScrollIndicator(window.scrollY);
+
+    cleanups.push(() => {
+      lenis?.off('scroll', onLenisScroll);
+      window.removeEventListener('scroll', onWindowScroll);
+    });
+  }
   const productCard = document.querySelector<HTMLElement>('[data-product-card]');
   const whatsNext = document.querySelector<HTMLElement>('[data-whats-next]');
   const manifesto = document.getElementById('manifesto');
@@ -134,7 +163,9 @@ export function initScrollChoreography(): () => void {
     if (wordmarkRect) {
       wordmarkRect.setAttribute('width', '1200');
     }
-    return () => {};
+    return () => {
+      for (const fn of cleanups) fn();
+    };
   }
 
   // ---------------------------------------------------------------------------
@@ -321,13 +352,13 @@ export function initScrollChoreography(): () => void {
       const manBot = docBottom(manifesto, manTop + vh * 0.95);
       const rulesTop = docTop(rules, manBot);
 
-      // Strictly monotonic document scroll milestones — zero dead-zone plateaus from Beat 00 to exit
+      // Strictly monotonic document scroll milestones — smooth pacing from Beat 00 to exit
       anchors.y0 = 0;
       anchors.y1A = Math.max(anchors.y0 + 1, pcTop - vh * 0.24);
-      anchors.y1B = Math.max(anchors.y1A + 1, wnTop - vh * 0.3);
-      anchors.y2Mid = Math.max(anchors.y1B + 1, manTop - vh * 0.25);
-      anchors.y2End = Math.max(anchors.y2Mid + 1, manBot - vh * 0.74);
-      anchors.y3Exit = Math.max(anchors.y2End + 1, rulesTop - vh * 0.56);
+      anchors.y1B = Math.max(anchors.y1A + 1, wnTop - vh * 0.48);
+      anchors.y2Mid = Math.max(anchors.y1B + 1, manTop - vh * 0.34);
+      anchors.y2End = Math.max(anchors.y2Mid + 1, rulesTop - vh * 1.02);
+      anchors.y3Exit = Math.max(anchors.y2End + 1, rulesTop - vh * 0.82);
     };
 
     let masterTrigger: ScrollTrigger | null = null;
@@ -339,8 +370,8 @@ export function initScrollChoreography(): () => void {
       if (y >= y3Exit) {
         lerpPose(poses.beat03Exit, poses.beat03Exit, 0);
       } else if (y >= y2End) {
-        const t = (y - y2End) / (y3Exit - y2End);
-        lerpPose(poses.beat02End, poses.beat03Exit, t * t);
+        const t = Math.min(1, Math.max(0, (y - y2End) / (y3Exit - y2End)));
+        lerpPose(poses.beat02End, poses.beat03Exit, t * t * (3 - 2 * t));
       } else if (y >= y2Mid) {
         const t = (y - y2Mid) / (y2End - y2Mid);
         lerpPose(poses.beat02Mid, poses.beat02End, t);
@@ -399,15 +430,15 @@ export function initScrollChoreography(): () => void {
         scanlineProgress: 0.35,
         introOpacity: 1,
       },
-      // Beat 01A (TabCrate): larger, brightly rim-lit in left lane + #82B4FF ice blue
+      // Beat 01A (TabCrate): centered in left negative space with ample card clearance + #82B4FF ice blue
       beat01A: {
-        posX: -1.68,
+        posX: -1.86,
         posY: 0.08,
-        posZ: 0.12,
+        posZ: 0.02,
         rotX: 0.1,
         rotY: Math.PI * 0.44,
         rotZ: -0.06,
-        scale: 1.04,
+        scale: 0.94,
         glassOpacity: 0.98,
         wireOpacity: 0.3,
         blueMix: 1,
@@ -416,32 +447,32 @@ export function initScrollChoreography(): () => void {
         scanlineProgress: 0.48,
         introOpacity: 1,
       },
-      // Beat 01B (What's next): prominent left lane + subtle holographic prism RGB
+      // Beat 01B (In the Lab strip): stay synced with active product accent so zero hue clash hits TabCrate
       beat01B: {
-        posX: -1.64,
-        posY: -0.06,
-        posZ: 0.08,
+        posX: -1.82,
+        posY: -0.04,
+        posZ: 0.02,
         rotX: 0.12,
         rotY: Math.PI * 0.84,
         rotZ: 0.04,
-        scale: 1.0,
+        scale: 0.92,
         glassOpacity: 0.95,
         wireOpacity: 0.34,
-        blueMix: 0,
-        prismMix: 1,
+        blueMix: 1,
+        prismMix: 0,
         scanlineOpacity: 0.3,
         scanlineProgress: 0.68,
         introOpacity: 1,
       },
       // Beat 02 early: strip color back to stark monochrome, start X-ray dissolve
       beat02Mid: {
-        posX: -1.78,
+        posX: -1.86,
         posY: 0.04,
-        posZ: 0.04,
+        posZ: 0.02,
         rotX: 0.1,
         rotY: Math.PI * 1.18,
         rotZ: -0.02,
-        scale: 0.96,
+        scale: 0.92,
         glassOpacity: 0.45,
         wireOpacity: 0.72,
         blueMix: 0,
@@ -452,13 +483,13 @@ export function initScrollChoreography(): () => void {
       },
       // Beat 02 late: pure white/silver monochrome X-ray wireframe
       beat02End: {
-        posX: -1.76,
-        posY: -0.04,
-        posZ: 0.05,
+        posX: -1.84,
+        posY: 0.02,
+        posZ: 0.02,
         rotX: 0.14,
         rotY: Math.PI * 1.85,
         rotZ: 0.05,
-        scale: 0.96,
+        scale: 0.92,
         glassOpacity: 0.03,
         wireOpacity: 1.0,
         blueMix: 0,
@@ -467,15 +498,15 @@ export function initScrollChoreography(): () => void {
         scanlineProgress: 1.3,
         introOpacity: 1,
       },
-      // Beat 02 -> 03 deliberate exit before Rules
+      // Beat 02 -> 03 deliberate fade-out before Paper Light (#rules) enters
       beat03Exit: {
-        posX: -2.45,
-        posY: 1.65,
-        posZ: -0.6,
-        rotX: 0.24,
-        rotY: Math.PI * 2.45,
-        rotZ: 0.18,
-        scale: 0.72,
+        posX: -1.96,
+        posY: 0.56,
+        posZ: -0.25,
+        rotX: 0.2,
+        rotY: Math.PI * 2.25,
+        rotZ: 0.12,
+        scale: 0.82,
         glassOpacity: 0,
         wireOpacity: 0,
         blueMix: 0,
@@ -492,12 +523,12 @@ export function initScrollChoreography(): () => void {
     setupLollipopMatch({
       hero: {
         posX: 0,
-        posY: 0.62,
-        posZ: -0.3,
+        posY: 0.96,
+        posZ: -0.35,
         rotX: 0.08,
         rotY: -0.22,
         rotZ: 0.03,
-        scale: 0.54,
+        scale: 0.42,
         glassOpacity: 1,
         wireOpacity: 0.4,
         blueMix: 0,
@@ -532,8 +563,8 @@ export function initScrollChoreography(): () => void {
         scale: 0.44,
         glassOpacity: 0.18,
         wireOpacity: 0.16,
-        blueMix: 0,
-        prismMix: 1,
+        blueMix: 1,
+        prismMix: 0,
         scanlineOpacity: 0.12,
         scanlineProgress: 0.65,
         introOpacity: 1,
