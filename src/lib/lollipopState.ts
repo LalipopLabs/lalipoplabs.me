@@ -8,6 +8,10 @@ export interface LollipopState {
   scale: number;
   glassOpacity: number;
   wireOpacity: number;
+  candyMix: number;
+  wipeProgress: number;
+  wipeActive: boolean;
+  wipeScreenX: number;
   blueMix: number;
   accentMix: number;
   accentHex: string;
@@ -28,6 +32,10 @@ export const LOLLIPOP_DEFAULTS: Readonly<LollipopState> = {
   scale: 1,
   glassOpacity: 1,
   wireOpacity: 0.4,
+  candyMix: 0,
+  wipeProgress: 0,
+  wipeActive: false,
+  wipeScreenX: 0.04,
   blueMix: 0,
   accentMix: 0,
   accentHex: '#82B4FF',
@@ -47,6 +55,33 @@ export const pointerState = {
   active: false,
 };
 
+/**
+ * Shared wipe-pin navigation sync state.
+ * `nav.ts` reads this to flip data-nav-theme at wipeProgress >= 0.50 during the pin.
+ */
+export const wipeNavState = {
+  pinActive: false,
+  pinApproach: false,
+  wipeProgress: 0,
+  wipeEndY: null as number | null,
+};
+
+type WipeNavListener = () => void;
+const wipeNavListeners = new Set<WipeNavListener>();
+
+export function subscribeWipeNav(listener: WipeNavListener): () => void {
+  wipeNavListeners.add(listener);
+  return () => {
+    wipeNavListeners.delete(listener);
+  };
+}
+
+export function notifyWipeNav(): void {
+  for (const listener of wipeNavListeners) {
+    listener();
+  }
+}
+
 export function snapLollipopToTarget(): void {
   Object.assign(lollipopState, lollipopTarget);
 }
@@ -54,4 +89,9 @@ export function snapLollipopToTarget(): void {
 export function resetLollipopState(): void {
   Object.assign(lollipopTarget, LOLLIPOP_DEFAULTS);
   Object.assign(lollipopState, LOLLIPOP_DEFAULTS);
+  wipeNavState.pinActive = false;
+  wipeNavState.pinApproach = false;
+  wipeNavState.wipeProgress = 0;
+  wipeNavState.wipeEndY = null;
+  notifyWipeNav();
 }

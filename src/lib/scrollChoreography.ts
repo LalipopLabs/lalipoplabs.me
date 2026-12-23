@@ -3,8 +3,10 @@ import {
   type LollipopState,
   lollipopState,
   lollipopTarget,
+  notifyWipeNav,
   resetLollipopState,
   snapLollipopToTarget,
+  wipeNavState,
 } from './lollipopState';
 import {
   gsap,
@@ -15,11 +17,67 @@ import {
   splitReveal,
 } from './motion';
 
-type LollipopPose = Omit<LollipopState, 'introScale' | 'accentHex' | 'accentMix'>;
+type LollipopPose = Omit<
+  LollipopState,
+  'introScale' | 'accentHex' | 'accentMix' | 'candyMix' | 'wipeProgress' | 'wipeActive' | 'wipeScreenX'
+>;
 
-function lerpPose(a: LollipopPose, b: LollipopPose, t: number): void {
-  const k = Math.min(1, Math.max(0, t));
-  lollipopTarget.posX = a.posX + (b.posX - a.posX) * k;
+const CAMERA_Z = 7.2;
+const CAMERA_FOV_DEG = 36;
+const WIPE_SCREEN_START = 0.04;
+const WIPE_SCREEN_CENTER = 0.5;
+const WIPE_SCREEN_END = 1.12;
+const WIPE_BASE_ROT_Y = Math.PI * 2; // neutral clean front-facing start before twirl
+const WIPE_SCALE = 1.2; // tall wiper blade reaching cleanly to the bottom edge
+const WIPE_POS_Y = -0.4; // balanced beneath navbar pill with full bottom reach
+const WIPE_PIN_VH = 1.18; // snappy 118vh pin budget (inside 110vh–125vh)
+const NAV_APPROACH_PX = 160; // reveal navbar gently before wipe pin engages
+
+function clamp01(v: number): number {
+  return Math.min(1, Math.max(0, v));
+}
+
+function smoothstep01(t: number): number {
+  const k = clamp01(t);
+  return k * k * (3 - 2 * k);
+}
+
+function easeInOutCubic(t: number): number {
+  const k = clamp01(t);
+  return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+}
+
+/**
+ * Smooth quadratic sweep passing through exact staging left (0.04),
+ * exact screen center (0.50 at progress=0.50), and clean right exit (1.12).
+ */
+function wipeProgressToScreenX(progress: number): number {
+  const p = clamp01(progress);
+  return (
+    WIPE_SCREEN_START * (1 - p) * (1 - 2 * p) +
+    WIPE_SCREEN_CENTER * 4 * p * (1 - p) +
+    WIPE_SCREEN_END * p * (2 * p - 1)
+  );
+}
+
+function getVisibleHeightAtZ(z = 0): number {
+  const fovRad = (CAMERA_FOV_DEG * Math.PI) / 180;
+  return 2 * Math.tan(fovRad * 0.5) * Math.abs(CAMERA_Z - z);
+}
+
+function getVisibleWidthAtZ(z = 0): number {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  return getVisibleHeightAtZ(z) * aspect;
+}
+
+function screenXToWorldX(screenX: number, z = 0): number {
+  return (screenX - 0.5) * getVisibleWidthAtZ(z);
+}
+
+function lerpPose(a: LollipopPose, b: LollipopPose, t: number, posXT = t): void {
+  const k = clamp01(t);
+  const kx = clamp01(posXT);
+  lollipopTarget.posX = a.posX + (b.posX - a.posX) * kx;
   lollipopTarget.posY = a.posY + (b.posY - a.posY) * k;
   lollipopTarget.posZ = a.posZ + (b.posZ - a.posZ) * k;
   lollipopTarget.rotX = a.rotX + (b.rotX - a.rotX) * k;
@@ -37,6 +95,47 @@ function lerpPose(a: LollipopPose, b: LollipopPose, t: number): void {
   lollipopTarget.scanlineProgress =
     a.scanlineProgress + (b.scanlineProgress - a.scanlineProgress) * k;
   lollipopTarget.introOpacity = a.introOpacity + (b.introOpacity - a.introOpacity) * k;
+  lollipopTarget.candyMix = 0;
+  lollipopTarget.wipeActive = false;
+}
+
+function applyWipePose(progress: number): void {
+  const p = clamp01(progress);
+  const screenX = wipeProgressToScreenX(p);
+
+  // Brisk Y-axis "finger-twirl" spanning 0.25 -> 0.75 (+2π eased spin)
+  const twirlT = clamp01((p - 0.25) / (0.75 - 0.25));
+  const easedTwirl = easeInOutCubic(twirlT);
+  const rotY = WIPE_BASE_ROT_Y + easedTwirl * Math.PI * 2.0;
+
+  // Tight mid-twirl swap (0.45 -> 0.55) synchronized with the 50% page inversion
+  const swapT = clamp01((p - 0.45) / (0.55 - 0.45));
+  const candyMix = smoothstep01(swapT);
+  const scaleBeat = 1 + 0.045 * Math.sin(swapT * Math.PI);
+
+  // Graceful fade-out insurance right at the final off-screen right exit (0.95 -> 1.0)
+  const exitFade = p > 0.95 ? 1 - smoothstep01((p - 0.95) / 0.05) : 1;
+
+  lollipopTarget.wipeActive = true;
+  lollipopTarget.wipeProgress = p;
+  lollipopTarget.wipeScreenX = screenX;
+  lollipopTarget.posX = screenXToWorldX(screenX, 0);
+  lollipopTarget.posY = WIPE_POS_Y;
+  lollipopTarget.posZ = 0;
+  lollipopTarget.rotX = 0;
+  lollipopTarget.rotY = rotY;
+  lollipopTarget.rotZ = 0;
+  lollipopTarget.scale = WIPE_SCALE * scaleBeat;
+
+  lollipopTarget.candyMix = candyMix;
+  lollipopTarget.glassOpacity = 1 - candyMix;
+  lollipopTarget.wireOpacity = 0.36 * (1 - candyMix);
+  lollipopTarget.scanlineOpacity = 0.14 * (1 - candyMix);
+  lollipopTarget.scanlineProgress = 0.5 + p * 0.6;
+  lollipopTarget.blueMix = 0;
+  lollipopTarget.accentMix = 0;
+  lollipopTarget.prismMix = 0;
+  lollipopTarget.introOpacity = exitFade;
 }
 
 export function initHeroEntrance(): () => void {
@@ -104,6 +203,16 @@ export function initScrollChoreography(): () => void {
   const reduced = prefersReducedMotion();
   const cleanups: Array<() => void> = [];
 
+  const lollipopMount = document.getElementById('lollipop-mount');
+  const setLollipopLayer = (above: boolean) => {
+    if (!lollipopMount) return;
+    const next = above ? 'above' : 'below';
+    if (lollipopMount.dataset.layer !== next) {
+      lollipopMount.dataset.layer = next;
+    }
+  };
+  setLollipopLayer(false);
+
   const scrollIndicator = document.querySelector<HTMLElement>('[data-scroll-indicator]');
   const tabcrate = document.getElementById('tabcrate');
   const productAccent = tabcrate?.dataset.productAccent?.trim() || '#82B4FF';
@@ -130,6 +239,7 @@ export function initScrollChoreography(): () => void {
       window.removeEventListener('scroll', onWindowScroll);
     });
   }
+
   const productCard = document.querySelector<HTMLElement>('[data-product-card]');
   const whatsNext = document.querySelector<HTMLElement>('[data-whats-next]');
   const manifesto = document.getElementById('manifesto');
@@ -137,11 +247,12 @@ export function initScrollChoreography(): () => void {
   const manifestoRoseWords = Array.from(manifestoWords).filter(
     (el) => el.dataset.accent === 'rose',
   );
+  const rulesPinWrap = document.getElementById('rules-pin-wrap');
   const rules = document.getElementById('rules');
+  const rulesMist = document.getElementById('rules-mist');
   const rulesList = document.querySelector<HTMLElement>('[data-rules-list]');
   const rulesCurrent = document.querySelector<HTMLElement>('[data-rules-current]');
   const rulesProgressFill = document.querySelector<HTMLElement>('[data-rules-progress-fill]');
-  const rulesOctagon = document.querySelector<SVGElement>('[data-rules-octagon]');
   const ruleRows = document.querySelectorAll<HTMLElement>('[data-rule-row]');
   const footer = document.querySelector<HTMLElement>('[data-footer]');
   const wordmark = document.querySelector<HTMLElement>('[data-wordmark]');
@@ -158,12 +269,13 @@ export function initScrollChoreography(): () => void {
       gsap.set(manifestoRoseWords, { color: '#f472b6' });
     }
     if (rulesProgressFill) {
-      gsap.set(rulesProgressFill, { height: '100%', scaleY: 1, transformOrigin: 'top center' });
+      gsap.set(rulesProgressFill, { scaleX: 1, transformOrigin: 'left center' });
     }
     if (wordmarkRect) {
       wordmarkRect.setAttribute('width', '1200');
     }
     return () => {
+      setLollipopLayer(false);
       for (const fn of cleanups) fn();
     };
   }
@@ -317,28 +429,189 @@ export function initScrollChoreography(): () => void {
   }
 
   // ---------------------------------------------------------------------------
-  // Lollipop 4-Stage Color & Material Arc (Beat 00 -> 01A -> 01B -> 02 -> Exit)
+  // Lollipop Choreography + Desktop Signature Mask Wipe (Dark -> Paper Light)
   // ---------------------------------------------------------------------------
   const mm = gsap.matchMedia();
 
-  const setupLollipopMatch = (poses: {
-    hero: LollipopPose;
-    beat01A: LollipopPose;
-    beat01B: LollipopPose;
-    beat02Mid: LollipopPose;
-    beat02End: LollipopPose;
-    beat03Exit: LollipopPose;
-  }) => {
+  // Desktop (>= 768px) with reduced-motion off: Frosted-Veil Wipe + 50% Full-Page Inversion
+  mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    if (!rulesPinWrap || !rules) return () => {};
+
+    const desktopWide = () => window.innerWidth >= 900;
+
+    // Shared desktop poses for Beats 00 -> 02 (continuous glide to left staging edge at 0.04)
+    const getPoses = () => {
+      const wide = desktopWide();
+      return {
+        hero: {
+          posX: wide ? 1.75 : 1.35,
+          posY: -0.05,
+          posZ: 0,
+          rotX: 0.08,
+          rotY: -0.22,
+          rotZ: 0.03,
+          scale: wide ? 1.0 : 0.78,
+          glassOpacity: 1.0,
+          wireOpacity: 0.4,
+          blueMix: 0,
+          prismMix: 0,
+          scanlineOpacity: 0.2,
+          scanlineProgress: 0.35,
+          introOpacity: 1,
+        },
+        beat01A: {
+          posX: wide ? -1.86 : -1.55,
+          posY: 0.08,
+          posZ: 0.02,
+          rotX: 0.1,
+          rotY: Math.PI * 0.44,
+          rotZ: -0.06,
+          scale: wide ? 0.94 : 0.72,
+          glassOpacity: 0.98,
+          wireOpacity: 0.3,
+          blueMix: 1,
+          prismMix: 0,
+          scanlineOpacity: 0.26,
+          scanlineProgress: 0.48,
+          introOpacity: 1,
+        },
+        beat01B: {
+          posX: wide ? -1.82 : -1.5,
+          posY: -0.04,
+          posZ: 0.02,
+          rotX: 0.12,
+          rotY: Math.PI * 0.84,
+          rotZ: 0.04,
+          scale: wide ? 0.92 : 0.7,
+          glassOpacity: 0.95,
+          wireOpacity: 0.34,
+          blueMix: 1,
+          prismMix: 0,
+          scanlineOpacity: 0.3,
+          scanlineProgress: 0.68,
+          introOpacity: 1,
+        },
+        beat02Mid: {
+          posX: wide ? -1.86 : -1.55,
+          posY: 0.04,
+          posZ: 0.02,
+          rotX: 0.1,
+          rotY: Math.PI * 1.18,
+          rotZ: -0.02,
+          scale: wide ? 0.92 : 0.7,
+          glassOpacity: 0.45,
+          wireOpacity: 0.72,
+          blueMix: 0,
+          prismMix: 0,
+          scanlineOpacity: 0.46,
+          scanlineProgress: 0.3,
+          introOpacity: 1,
+        },
+        beat02End: {
+          posX: wide ? -1.84 : -1.55,
+          posY: 0.02,
+          posZ: 0.02,
+          rotX: 0.14,
+          rotY: Math.PI * 1.85,
+          rotZ: 0.05,
+          scale: wide ? 0.94 : 0.74,
+          glassOpacity: 0.18,
+          wireOpacity: 0.92,
+          blueMix: 0,
+          prismMix: 0,
+          scanlineOpacity: 0.72,
+          scanlineProgress: 1.3,
+          introOpacity: 1,
+        },
+        wipeEntry: {
+          posX: screenXToWorldX(WIPE_SCREEN_START, 0),
+          posY: WIPE_POS_Y,
+          posZ: 0,
+          rotX: 0,
+          rotY: WIPE_BASE_ROT_Y,
+          rotZ: 0,
+          scale: WIPE_SCALE,
+          glassOpacity: 1.0,
+          wireOpacity: 0.36,
+          blueMix: 0,
+          prismMix: 0,
+          scanlineOpacity: 0.14,
+          scanlineProgress: 0.5,
+          introOpacity: 1,
+        },
+      };
+    };
+
     const anchors = {
       y0: 0,
       y1A: 1,
       y1B: 2,
       y2Mid: 3,
       y2End: 4,
-      y3Exit: 5,
+      wipeStart: 5,
+      wipeEnd: 6,
+      liftStart: 7,
+    };
+
+    let poses = getPoses();
+    let wipePinTrigger: ScrollTrigger | null = null;
+    let masterTrigger: ScrollTrigger | null = null;
+
+    const applyRulesVeil = (progress: number, isBefore: boolean) => {
+      const p = clamp01(progress);
+      const isLight = p >= 0.5;
+      const nextTheme = isLight ? 'light' : 'dark';
+
+      if (rules.dataset.rulesTheme !== nextTheme) {
+        rules.dataset.rulesTheme = nextTheme;
+      }
+      if (rulesMist && rulesMist.dataset.wipePhase !== nextTheme) {
+        rulesMist.dataset.wipePhase = nextTheme;
+      }
+
+      if (isBefore) {
+        // Completely veiled before the wipe engages — zero seam or un-misted flash
+        rules.style.setProperty('--wipe-x', '0%');
+        rules.style.setProperty('--wipe-mist-opacity', '1');
+        rules.style.setProperty('--wipe-shimmer-opacity', '0');
+        rules.dataset.wipeDone = 'false';
+        return;
+      }
+
+      const screenX = wipeProgressToScreenX(p);
+      rules.style.setProperty('--wipe-x', `${(screenX * 100).toFixed(3)}%`);
+
+      // Shimmer softly fades in near 0% and fades out cleanly near 100%
+      const shimmerIn = smoothstep01(p / 0.08);
+      const shimmerOut = p > 0.88 ? 1 - smoothstep01((p - 0.88) / 0.12) : 1;
+      rules.style.setProperty('--wipe-shimmer-opacity', (shimmerIn * shimmerOut).toFixed(3));
+
+      // Mist fades out cleanly over the final right-exit stretch (0.94 -> 1.0)
+      const mistOpacity = p > 0.94 ? 1 - smoothstep01((p - 0.94) / 0.06) : 1;
+      rules.style.setProperty('--wipe-mist-opacity', mistOpacity.toFixed(3));
+
+      const done = p >= 0.999 ? 'true' : 'false';
+      if (rules.dataset.wipeDone !== done) {
+        rules.dataset.wipeDone = done;
+      }
+    };
+
+    const syncPinSpacerHeight = () => {
+      const pinPx = Math.round(Math.max(1, window.innerHeight) * WIPE_PIN_VH);
+      // Use minHeight (NOT paddingBottom) so #rules-pin-wrap's sticky *content box*
+      // equals rulesH + pinPx — #rules sticks cleanly at top: 0 for exact pinPx travel
+      // with zero void above or below.
+      const rulesH = Math.ceil(rules.getBoundingClientRect().height);
+      rulesPinWrap.style.paddingTop = '0px';
+      rulesPinWrap.style.paddingBottom = '0px';
+      rulesPinWrap.style.minHeight = `${rulesH + pinPx}px`;
+      return pinPx;
     };
 
     const measureAnchors = () => {
+      const pinPx = syncPinSpacerHeight();
+      poses = getPoses();
+
       const vh = Math.max(1, window.innerHeight);
       const sy = window.scrollY;
       const docTop = (el: Element | null, fallback: number) =>
@@ -350,44 +623,170 @@ export function initScrollChoreography(): () => void {
       const wnTop = docTop(whatsNext, pcTop + vh * 0.65);
       const manTop = docTop(manifesto, wnTop + vh * 0.55);
       const manBot = docBottom(manifesto, manTop + vh * 0.95);
-      const rulesTop = docTop(rules, manBot);
+      const wrapTop = docTop(rulesPinWrap, manBot);
 
-      // Strictly monotonic document scroll milestones — smooth pacing from Beat 00 to exit
       anchors.y0 = 0;
-      anchors.y1A = Math.max(anchors.y0 + 1, pcTop - vh * 0.24);
+      // Shift #hero -> #tabcrate earlier so the lollipop clears into the left lane
+      // BEFORE the TabCrate card's top-left corner rises to meet it.
+      anchors.y1A = Math.max(anchors.y0 + 1, pcTop - vh * 0.46);
       anchors.y1B = Math.max(anchors.y1A + 1, wnTop - vh * 0.48);
       anchors.y2Mid = Math.max(anchors.y1B + 1, manTop - vh * 0.34);
-      anchors.y2End = Math.max(anchors.y2Mid + 1, rulesTop - vh * 1.02);
-      anchors.y3Exit = Math.max(anchors.y2End + 1, rulesTop - vh * 0.82);
+      // Begin the continuous left-edge staging glide close to #rules entry so zero dead mist pause occurs
+      anchors.y2End = Math.max(anchors.y2Mid + 1, wrapTop - vh * 0.48);
+      anchors.wipeStart = Math.max(anchors.y2End + 1, wrapTop);
+      anchors.wipeEnd = anchors.wipeStart + pinPx;
+      // Lift #lollipop-root above #rules BEFORE #rules enters the bottom of the viewport
+      // so the opaque #rules surface NEVER slices the bottom half of the lollipop.
+      anchors.liftStart = Math.max(0, wrapTop - vh - 40);
+      wipeNavState.wipeEndY = anchors.wipeEnd;
     };
-
-    let masterTrigger: ScrollTrigger | null = null;
 
     const evaluate = (scrollPos?: number) => {
       const y = Math.max(0, scrollPos ?? masterTrigger?.scroll() ?? window.scrollY);
-      const { y0, y1A, y1B, y2Mid, y2End, y3Exit } = anchors;
+      const { y0, y1A, y1B, y2Mid, y2End, wipeStart, wipeEnd, liftStart } = anchors;
 
-      if (y >= y3Exit) {
-        lerpPose(poses.beat03Exit, poses.beat03Exit, 0);
-      } else if (y >= y2End) {
-        const t = Math.min(1, Math.max(0, (y - y2End) / (y3Exit - y2End)));
-        lerpPose(poses.beat02End, poses.beat03Exit, t * t * (3 - 2 * t));
+      wipeNavState.wipeEndY = wipeEnd;
+      wipeNavState.pinApproach = y >= Math.max(0, wipeStart - NAV_APPROACH_PX) && y < wipeStart;
+
+      // Sync frosted veil + dual theme + navbar wipe lock
+      if (y < wipeStart) {
+        applyRulesVeil(0, true);
+        wipeNavState.pinActive = false;
+        wipeNavState.wipeProgress = 0;
+        notifyWipeNav();
+      } else if (y >= wipeEnd) {
+        applyRulesVeil(1, false);
+        wipeNavState.pinActive = false;
+        wipeNavState.wipeProgress = 1;
+        notifyWipeNav();
+      } else {
+        const wp = clamp01((y - wipeStart) / Math.max(1, wipeEnd - wipeStart));
+        applyRulesVeil(wp, false);
+        wipeNavState.pinActive = true;
+        wipeNavState.wipeProgress = wp;
+        notifyWipeNav();
+      }
+
+      // Layer elevation: lifted well BEFORE #rules enters the viewport, cleanly below <nav> (z-40)
+      const shouldElevate = y >= liftStart && y < wipeEnd + 20;
+      setLollipopLayer(shouldElevate);
+
+      // Post-wipe: cleanly exited off-screen right — ZERO boomerang back across #rules
+      if (y >= wipeEnd) {
+        lollipopTarget.wipeActive = false;
+        lollipopTarget.wipeProgress = 1;
+        lollipopTarget.wipeScreenX = WIPE_SCREEN_END;
+        lollipopTarget.posX = screenXToWorldX(WIPE_SCREEN_END, 0);
+        lollipopTarget.posY = WIPE_POS_Y;
+        lollipopTarget.posZ = 0;
+        lollipopTarget.rotX = 0;
+        lollipopTarget.rotY = WIPE_BASE_ROT_Y + Math.PI * 2.0;
+        lollipopTarget.rotZ = 0;
+        lollipopTarget.scale = WIPE_SCALE;
+        lollipopTarget.candyMix = 1;
+        lollipopTarget.glassOpacity = 0;
+        lollipopTarget.wireOpacity = 0;
+        lollipopTarget.scanlineOpacity = 0;
+        lollipopTarget.introOpacity = 0;
+        return;
+      }
+
+      if (y >= wipeStart) {
+        const p = clamp01((y - wipeStart) / Math.max(1, wipeEnd - wipeStart));
+        applyWipePose(p);
+        return;
+      }
+
+      if (y >= y2End) {
+        // Keep forward momentum all the way into the wipe sweep with zero plateau pause
+        const t = clamp01((y - y2End) / Math.max(1, wipeStart - y2End));
+        lerpPose(poses.beat02End, poses.wipeEntry, t * 0.72 + t * t * 0.28);
       } else if (y >= y2Mid) {
-        const t = (y - y2Mid) / (y2End - y2Mid);
+        const t = (y - y2Mid) / Math.max(1, y2End - y2Mid);
         lerpPose(poses.beat02Mid, poses.beat02End, t);
       } else if (y >= y1B) {
-        const t = (y - y1B) / (y2Mid - y1B);
+        const t = (y - y1B) / Math.max(1, y2Mid - y1B);
         lerpPose(poses.beat01B, poses.beat02Mid, t);
       } else if (y >= y1A) {
-        const t = (y - y1A) / (y1B - y1A);
+        const t = (y - y1A) / Math.max(1, y1B - y1A);
         lerpPose(poses.beat01A, poses.beat01B, t);
       } else {
-        const t = (y - y0) / (y1A - y0);
-        lerpPose(poses.hero, poses.beat01A, t);
+        const t = (y - y0) / Math.max(1, y1A - y0);
+        // Lead leftward X travel so the right facet edge clears TabCrate's top-left corner
+        const xT = smoothstep01(clamp01(t / 0.62));
+        lerpPose(poses.hero, poses.beat01A, t, xT);
       }
     };
 
+    // Arm frosted veil + dark initial phase for desktop wipe
+    rules.dataset.wipeArmed = 'true';
+    rules.dataset.wipeDone = 'false';
+    rules.dataset.rulesTheme = 'dark';
+    if (rulesMist) rulesMist.dataset.wipePhase = 'dark';
+    rules.style.setProperty('--wipe-x', '0%');
+    rules.style.setProperty('--wipe-mist-opacity', '1');
+    rules.style.setProperty('--wipe-shimmer-opacity', '0');
+    syncPinSpacerHeight();
+
+    // ScrollTrigger tracks the exact 118vh pin window while native CSS position: sticky
+    // handles zero-jitter pinning with zero dead void.
+    wipePinTrigger = ScrollTrigger.create({
+      trigger: rulesPinWrap,
+      start: 'top top',
+      end: () => `+=${Math.round(Math.max(1, window.innerHeight) * WIPE_PIN_VH)}`,
+      scrub: true,
+      invalidateOnRefresh: true,
+      onEnter: (self) => {
+        setLollipopLayer(true);
+        wipeNavState.pinActive = true;
+        wipeNavState.pinApproach = false;
+        wipeNavState.wipeEndY = anchors.wipeEnd;
+        wipeNavState.wipeProgress = self.progress;
+        applyRulesVeil(self.progress, false);
+        applyWipePose(self.progress);
+        notifyWipeNav();
+      },
+      onEnterBack: (self) => {
+        setLollipopLayer(true);
+        wipeNavState.pinActive = true;
+        wipeNavState.pinApproach = false;
+        wipeNavState.wipeEndY = anchors.wipeEnd;
+        wipeNavState.wipeProgress = self.progress;
+        applyRulesVeil(self.progress, false);
+        applyWipePose(self.progress);
+        notifyWipeNav();
+      },
+      onUpdate: (self) => {
+        if (self.isActive) {
+          setLollipopLayer(true);
+          wipeNavState.pinActive = true;
+          wipeNavState.pinApproach = false;
+          wipeNavState.wipeEndY = anchors.wipeEnd;
+          wipeNavState.wipeProgress = self.progress;
+          applyRulesVeil(self.progress, false);
+          applyWipePose(self.progress);
+          notifyWipeNav();
+        }
+      },
+      onLeave: () => {
+        applyRulesVeil(1, false);
+        wipeNavState.pinActive = false;
+        wipeNavState.pinApproach = false;
+        wipeNavState.wipeEndY = anchors.wipeEnd;
+        wipeNavState.wipeProgress = 1;
+        notifyWipeNav();
+      },
+      onLeaveBack: () => {
+        applyRulesVeil(0, true);
+        wipeNavState.pinActive = false;
+        wipeNavState.wipeEndY = anchors.wipeEnd;
+        wipeNavState.wipeProgress = 0;
+        notifyWipeNav();
+      },
+    });
+
     measureAnchors();
+
     masterTrigger = ScrollTrigger.create({
       start: 0,
       end: 'max',
@@ -408,119 +807,39 @@ export function initScrollChoreography(): () => void {
     return () => {
       ScrollTrigger.removeEventListener('refresh', onRefresh);
       masterTrigger?.kill();
+      wipePinTrigger?.kill();
+      wipeNavState.pinActive = false;
+      wipeNavState.pinApproach = false;
+      wipeNavState.wipeProgress = 0;
+      wipeNavState.wipeEndY = null;
+      notifyWipeNav();
+      setLollipopLayer(false);
+      rulesPinWrap.style.paddingTop = '';
+      rulesPinWrap.style.paddingBottom = '';
+      rulesPinWrap.style.minHeight = '';
+      rules.dataset.wipeArmed = 'false';
+      rules.dataset.wipeDone = 'false';
+      rules.dataset.rulesTheme = 'light';
+      if (rulesMist) rulesMist.dataset.wipePhase = 'dark';
+      rules.style.removeProperty('--wipe-x');
+      rules.style.removeProperty('--wipe-mist-opacity');
+      rules.style.removeProperty('--wipe-shimmer-opacity');
     };
-  };
+  });
 
-  // Desktop (>= 900px)
-  mm.add('(min-width: 900px)', () =>
-    setupLollipopMatch({
-      hero: {
-        posX: 1.75,
-        posY: -0.05,
-        posZ: 0,
-        rotX: 0.08,
-        rotY: -0.22,
-        rotZ: 0.03,
-        scale: 1.0,
-        glassOpacity: 1.0,
-        wireOpacity: 0.4,
-        blueMix: 0,
-        prismMix: 0,
-        scanlineOpacity: 0.2,
-        scanlineProgress: 0.35,
-        introOpacity: 1,
-      },
-      // Beat 01A (TabCrate): centered in left negative space with ample card clearance + #82B4FF ice blue
-      beat01A: {
-        posX: -1.86,
-        posY: 0.08,
-        posZ: 0.02,
-        rotX: 0.1,
-        rotY: Math.PI * 0.44,
-        rotZ: -0.06,
-        scale: 0.94,
-        glassOpacity: 0.98,
-        wireOpacity: 0.3,
-        blueMix: 1,
-        prismMix: 0,
-        scanlineOpacity: 0.26,
-        scanlineProgress: 0.48,
-        introOpacity: 1,
-      },
-      // Beat 01B (In the Lab strip): stay synced with active product accent so zero hue clash hits TabCrate
-      beat01B: {
-        posX: -1.82,
-        posY: -0.04,
-        posZ: 0.02,
-        rotX: 0.12,
-        rotY: Math.PI * 0.84,
-        rotZ: 0.04,
-        scale: 0.92,
-        glassOpacity: 0.95,
-        wireOpacity: 0.34,
-        blueMix: 1,
-        prismMix: 0,
-        scanlineOpacity: 0.3,
-        scanlineProgress: 0.68,
-        introOpacity: 1,
-      },
-      // Beat 02 early: strip color back to stark monochrome, start X-ray dissolve
-      beat02Mid: {
-        posX: -1.86,
-        posY: 0.04,
-        posZ: 0.02,
-        rotX: 0.1,
-        rotY: Math.PI * 1.18,
-        rotZ: -0.02,
-        scale: 0.92,
-        glassOpacity: 0.45,
-        wireOpacity: 0.72,
-        blueMix: 0,
-        prismMix: 0,
-        scanlineOpacity: 0.46,
-        scanlineProgress: 0.3,
-        introOpacity: 1,
-      },
-      // Beat 02 late: pure white/silver monochrome X-ray wireframe
-      beat02End: {
-        posX: -1.84,
-        posY: 0.02,
-        posZ: 0.02,
-        rotX: 0.14,
-        rotY: Math.PI * 1.85,
-        rotZ: 0.05,
-        scale: 0.92,
-        glassOpacity: 0.03,
-        wireOpacity: 1.0,
-        blueMix: 0,
-        prismMix: 0,
-        scanlineOpacity: 0.85,
-        scanlineProgress: 1.3,
-        introOpacity: 1,
-      },
-      // Beat 02 -> 03 deliberate fade-out before Paper Light (#rules) enters
-      beat03Exit: {
-        posX: -1.96,
-        posY: 0.56,
-        posZ: -0.25,
-        rotX: 0.2,
-        rotY: Math.PI * 2.25,
-        rotZ: 0.12,
-        scale: 0.82,
-        glassOpacity: 0,
-        wireOpacity: 0,
-        blueMix: 0,
-        prismMix: 0,
-        scanlineOpacity: 0,
-        scanlineProgress: 1.65,
-        introOpacity: 0,
-      },
-    }),
-  );
+  // Mobile (< 768px): native momentum scroll, NO pin, NO frosted veil, direct Paper Light #rules
+  mm.add('(max-width: 767px)', () => {
+    setLollipopLayer(false);
+    if (rules) {
+      rules.dataset.wipeArmed = 'false';
+      rules.dataset.wipeDone = 'false';
+      rules.dataset.rulesTheme = 'light';
+      rules.style.removeProperty('--wipe-x');
+      rules.style.removeProperty('--wipe-mist-opacity');
+      rules.style.removeProperty('--wipe-shimmer-opacity');
+    }
 
-  // Mobile (< 900px)
-  mm.add('(max-width: 899px)', () =>
-    setupLollipopMatch({
+    const poses = {
       hero: {
         posX: 0,
         posY: 0.96,
@@ -617,47 +936,98 @@ export function initScrollChoreography(): () => void {
         scanlineProgress: 1.65,
         introOpacity: 0,
       },
-    }),
-  );
+    };
+
+    const anchors = {
+      y0: 0,
+      y1A: 1,
+      y1B: 2,
+      y2Mid: 3,
+      y2End: 4,
+      y3Exit: 5,
+    };
+
+    const measureAnchors = () => {
+      const vh = Math.max(1, window.innerHeight);
+      const sy = window.scrollY;
+      const docTop = (el: Element | null, fallback: number) =>
+        el ? el.getBoundingClientRect().top + sy : fallback;
+      const docBottom = (el: Element | null, fallback: number) =>
+        el ? el.getBoundingClientRect().bottom + sy : fallback;
+
+      const pcTop = docTop(productCard, vh * 1.1);
+      const wnTop = docTop(whatsNext, pcTop + vh * 0.65);
+      const manTop = docTop(manifesto, wnTop + vh * 0.55);
+      const manBot = docBottom(manifesto, manTop + vh * 0.95);
+      const rulesTop = docTop(rules, manBot);
+
+      anchors.y0 = 0;
+      anchors.y1A = Math.max(anchors.y0 + 1, pcTop - vh * 0.24);
+      anchors.y1B = Math.max(anchors.y1A + 1, wnTop - vh * 0.48);
+      anchors.y2Mid = Math.max(anchors.y1B + 1, manTop - vh * 0.34);
+      anchors.y2End = Math.max(anchors.y2Mid + 1, rulesTop - vh * 1.02);
+      anchors.y3Exit = Math.max(anchors.y2End + 1, rulesTop - vh * 0.82);
+    };
+
+    let masterTrigger: ScrollTrigger | null = null;
+
+    const evaluate = (scrollPos?: number) => {
+      const y = Math.max(0, scrollPos ?? masterTrigger?.scroll() ?? window.scrollY);
+      const { y0, y1A, y1B, y2Mid, y2End, y3Exit } = anchors;
+
+      if (y >= y3Exit) {
+        lerpPose(poses.beat03Exit, poses.beat03Exit, 0);
+      } else if (y >= y2End) {
+        const t = smoothstep01((y - y2End) / Math.max(1, y3Exit - y2End));
+        lerpPose(poses.beat02End, poses.beat03Exit, t);
+      } else if (y >= y2Mid) {
+        const t = (y - y2Mid) / Math.max(1, y2End - y2Mid);
+        lerpPose(poses.beat02Mid, poses.beat02End, t);
+      } else if (y >= y1B) {
+        const t = (y - y1B) / Math.max(1, y2Mid - y1B);
+        lerpPose(poses.beat01B, poses.beat02Mid, t);
+      } else if (y >= y1A) {
+        const t = (y - y1A) / Math.max(1, y1B - y1A);
+        lerpPose(poses.beat01A, poses.beat01B, t);
+      } else {
+        const t = (y - y0) / Math.max(1, y1A - y0);
+        lerpPose(poses.hero, poses.beat01A, t);
+      }
+    };
+
+    measureAnchors();
+    masterTrigger = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      invalidateOnRefresh: true,
+      onUpdate: (self) => evaluate(self.scroll()),
+    });
+
+    evaluate(window.scrollY);
+    snapLollipopToTarget();
+
+    const onRefresh = () => {
+      measureAnchors();
+      evaluate(masterTrigger?.scroll() ?? window.scrollY);
+      snapLollipopToTarget();
+    };
+    ScrollTrigger.addEventListener('refresh', onRefresh);
+
+    return () => {
+      ScrollTrigger.removeEventListener('refresh', onRefresh);
+      masterTrigger?.kill();
+    };
+  });
 
   // ---------------------------------------------------------------------------
-  // Beat 03: Sticky Rules — Progress Rail, Octagon Dial, Counter & DrawSVG
+  // Beat 03: Sticky Rules — Slim Horizontal Progress Bar, Counter & DrawSVG
+  // Measured live via getBoundingClientRect() so sticky pinning never skews it.
   // ---------------------------------------------------------------------------
   if (rulesList && rulesProgressFill) {
     gsap.set(rulesProgressFill, {
-      height: '100%',
-      scaleY: 0,
-      transformOrigin: 'top center',
+      scaleX: 0,
+      transformOrigin: 'left center',
     });
-
-    const railTween = gsap.to(rulesProgressFill, {
-      scaleY: 1,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: rulesList,
-        start: 'top 54%',
-        end: 'bottom 54%',
-        scrub: 0.35,
-        invalidateOnRefresh: true,
-      },
-    });
-    cleanups.push(() => railTween.kill());
-  }
-
-  if (rulesList && rulesOctagon) {
-    const octTween = gsap.to(rulesOctagon, {
-      rotation: 180,
-      transformOrigin: '50% 50%',
-      ease: 'none',
-      scrollTrigger: {
-        trigger: rulesList,
-        start: 'top 54%',
-        end: 'bottom 54%',
-        scrub: 0.45,
-        invalidateOnRefresh: true,
-      },
-    });
-    cleanups.push(() => octTween.kill());
   }
 
   if (ruleRows.length) {
@@ -671,18 +1041,50 @@ export function initScrollChoreography(): () => void {
       }
     };
 
-    setActiveRow(0);
+    const syncRulesCounter = () => {
+      const vh = Math.max(1, window.innerHeight);
+      const probeY = vh * 0.42;
 
-    ruleRows.forEach((row, index) => {
-      const activeTrigger = ScrollTrigger.create({
-        trigger: row,
-        start: 'top 54%',
-        end: 'bottom 54%',
-        onEnter: () => setActiveRow(index),
-        onEnterBack: () => setActiveRow(index),
+      if (rules && rules.dataset.wipeArmed === 'true' && rules.dataset.wipeDone !== 'true') {
+        setActiveRow(0);
+        if (rulesProgressFill) {
+          gsap.set(rulesProgressFill, { scaleX: 0 });
+        }
+        return;
+      }
+
+      if (rulesList && rulesProgressFill) {
+        const listRect = rulesList.getBoundingClientRect();
+        const startTop = rules ? parseFloat(getComputedStyle(rules).paddingTop) || 96 : 96;
+        const scrolledPastUnlock = startTop - listRect.top;
+        const travel = Math.max(1, listRect.height - Math.max(200, vh * 0.48));
+        const progress = clamp01(scrolledPastUnlock / travel);
+        gsap.set(rulesProgressFill, { scaleX: progress });
+      }
+
+      let activeIdx = 0;
+      ruleRows.forEach((row, index) => {
+        const rect = row.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          activeIdx = index;
+        }
       });
-      cleanups.push(() => activeTrigger.kill());
+      setActiveRow(activeIdx);
+    };
 
+    syncRulesCounter();
+    const lenis = getLenis();
+    const onRulesScroll = () => syncRulesCounter();
+    lenis?.on('scroll', onRulesScroll);
+    window.addEventListener('scroll', onRulesScroll, { passive: true });
+    window.addEventListener('resize', onRulesScroll, { passive: true });
+    cleanups.push(() => {
+      lenis?.off('scroll', onRulesScroll);
+      window.removeEventListener('scroll', onRulesScroll);
+      window.removeEventListener('resize', onRulesScroll);
+    });
+
+    ruleRows.forEach((row) => {
       const iconPaths = Array.from(
         row.querySelectorAll<SVGPathElement>('[data-rule-icon]'),
       ).sort(
@@ -762,6 +1164,7 @@ export function initScrollChoreography(): () => void {
   return () => {
     for (const fn of cleanups) fn();
     mm.revert();
+    setLollipopLayer(false);
     resetLollipopState();
   };
 }

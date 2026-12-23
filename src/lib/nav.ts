@@ -1,4 +1,5 @@
 import { getLenis, lockScroll, unlockScroll } from './lenis';
+import { subscribeWipeNav, wipeNavState } from './lollipopState';
 import { isFinePointer } from './motion';
 
 export function initNav(): () => void {
@@ -25,8 +26,15 @@ export function initNav(): () => void {
 
   if (header) {
     let lastY = window.scrollY;
+    let currentScrollY = window.scrollY;
     const lightBand = document.getElementById('rules');
     const NAV_PROBE_Y = 48;
+    const POST_PIN_GRACE_PX = 200;
+
+    const isInPostPinGrace = (y: number) =>
+      wipeNavState.wipeEndY !== null &&
+      y >= wipeNavState.wipeEndY &&
+      y <= wipeNavState.wipeEndY + POST_PIN_GRACE_PX;
 
     const updateNavTheme = () => {
       if (!lightBand) {
@@ -35,17 +43,50 @@ export function initNav(): () => void {
         }
         return;
       }
+
+      // During the desktop #rules wipe pin, flip cleanly right as wipeProgress crosses 0.50
+      if (wipeNavState.pinActive) {
+        const nextTheme = wipeNavState.wipeProgress >= 0.5 ? 'light' : 'dark';
+        if (header.dataset.navTheme !== nextTheme) {
+          header.dataset.navTheme = nextTheme;
+        }
+        setHeaderHidden(false);
+        return;
+      }
+
+      // Gently reveal navbar just before the wipe pin engages
+      if (wipeNavState.pinApproach) {
+        if (header.dataset.navTheme !== 'dark') {
+          header.dataset.navTheme = 'dark';
+        }
+        setHeaderHidden(false);
+        return;
+      }
+
       const rect = lightBand.getBoundingClientRect();
       const isOverLight = rect.top <= NAV_PROBE_Y && rect.bottom > NAV_PROBE_Y;
       const nextTheme = isOverLight ? 'light' : 'dark';
       if (header.dataset.navTheme !== nextTheme) {
         header.dataset.navTheme = nextTheme;
       }
+
+      // Keep frosted light navbar calmly visible during the post-pin grace window
+      if (isInPostPinGrace(currentScrollY)) {
+        setHeaderHidden(false);
+      }
     };
 
     const handleScroll = (currentY = window.scrollY) => {
+      currentScrollY = currentY;
       updateNavTheme();
-      if (currentY < 80 || dropdownOpen || drawerOpen) {
+      if (
+        currentY < 80 ||
+        dropdownOpen ||
+        drawerOpen ||
+        wipeNavState.pinActive ||
+        wipeNavState.pinApproach ||
+        isInPostPinGrace(currentY)
+      ) {
         setHeaderHidden(false);
         lastY = currentY;
         return;
@@ -60,6 +101,7 @@ export function initNav(): () => void {
     const onLenisScroll = ({ scroll }: { scroll: number }) => handleScroll(scroll);
     const onWindowScroll = () => handleScroll(window.scrollY);
     const onResize = () => updateNavTheme();
+    const unsubWipeNav = subscribeWipeNav(updateNavTheme);
 
     lenis?.on('scroll', onLenisScroll);
     window.addEventListener('scroll', onWindowScroll, { passive: true });
@@ -67,6 +109,7 @@ export function initNav(): () => void {
     handleScroll(window.scrollY);
 
     cleanups.push(() => {
+      unsubWipeNav();
       lenis?.off('scroll', onLenisScroll);
       window.removeEventListener('scroll', onWindowScroll);
       window.removeEventListener('resize', onResize);

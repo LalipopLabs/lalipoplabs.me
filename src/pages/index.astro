@@ -105,7 +105,7 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
         id="manifesto"
         data-beat="02"
         aria-labelledby="manifesto-heading"
-        class="relative flex min-h-[82svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] py-28 min-[900px]:min-h-[92svh] min-[900px]:py-40"
+        class="relative flex min-h-[72svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] pb-16 pt-24 min-[900px]:min-h-[76svh] min-[900px]:pb-16 min-[900px]:pt-24"
       >
         <!-- Subtle dark radial readability scrim over the fixed 3D canvas -->
         <div
@@ -125,101 +125,93 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
       </section>
     </div>
 
-    <!-- Beat 03: Editorial Paper Light Contrast Band (#F5F5F7) -->
-    <section
-      id="rules"
-      data-beat="03"
-      aria-labelledby="rules-heading"
-      class="relative z-10 w-full scroll-mt-24 border-y border-[#0B0C0F]/10 bg-[#F5F5F7] py-24 text-[#0B0C0F] min-[900px]:py-32"
-    >
-      <div class="mx-auto max-w-[1280px] px-6 min-[900px]:px-10">
-        <div
-          class="relative grid gap-12 min-[900px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] min-[900px]:gap-14 min-[1200px]:gap-20"
-        >
-          <!-- Sticky left column -->
-          <div class="min-[900px]:sticky min-[900px]:top-28 min-[900px]:self-start">
-            <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#DB2777]">
-              {RULES.kicker}
-            </p>
-            <h2
-              id="rules-heading"
-              class="mt-6 max-w-[11ch] font-display text-[clamp(2.4rem,4.2vw,4rem)] font-semibold leading-[0.96] tracking-[-0.03em] text-[#0B0C0F]"
+    <!-- Beat 03: Dual-Theme Rules Stage (Dark 0→50% → Paper Light 50→100% via frosted-veil wipe) -->
+    <div id="rules-pin-wrap" class="relative z-10 w-full bg-[#000000]">
+      <section
+        id="rules"
+        data-beat="03"
+        data-rules-theme="light"
+        data-wipe-armed="false"
+        data-wipe-done="false"
+        aria-labelledby="rules-heading"
+        class="rules-section relative w-full scroll-mt-24 py-20 min-[900px]:min-h-[100svh] min-[900px]:py-24"
+      >
+        <div class="mx-auto max-w-[1280px] px-6 min-[900px]:px-10">
+          <div
+            class="relative grid gap-12 min-[900px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] min-[900px]:gap-14 min-[1200px]:gap-20"
+          >
+            <!-- Sticky left column -->
+            <div
+              data-rules-left-col
+              class="min-[900px]:sticky min-[900px]:top-24 min-[900px]:self-start"
             >
-              {rulesTitleLead}<span class="text-[#DB2777]">{rulesTitleAccent}</span>
-            </h2>
-            <p class="mt-6 max-w-[36ch] text-[16px] leading-[1.65] text-[#4B5563] min-[900px]:text-[17px]">
-              {RULES.subtitle}
-            </p>
+              <p class="rules-eyebrow font-mono text-[11px] uppercase tracking-[0.12em]">
+                {RULES.kicker}
+              </p>
+              <h2
+                id="rules-heading"
+                class="rules-heading mt-4 max-w-[11ch] font-display text-[clamp(2.25rem,3.8vw,3.65rem)] font-semibold leading-[0.96] tracking-[-0.03em]"
+              >
+                {rulesTitleLead}<span class="rules-accent">{rulesTitleAccent}</span>
+              </h2>
+              <p class="rules-body mt-4 max-w-[36ch] text-[15.5px] leading-[1.6] min-[900px]:text-[16px]">
+                {RULES.subtitle}
+              </p>
 
-            <!-- Human studio voice note -->
-            <p
-              class="mt-6 max-w-[36ch] border-l border-[#0B0C0F]/[0.16] pl-4 text-[14.5px] font-medium leading-[1.55] text-[#0B0C0F]"
-            >
-              {RULES.builderLine}
-            </p>
+              <!-- Human studio voice note -->
+              <p
+                class="rules-builder mt-4 max-w-[36ch] border-l pl-4 text-[14px] font-medium leading-[1.5]"
+              >
+                {RULES.builderLine}
+              </p>
 
-            <div class="mt-10 flex flex-wrap items-center gap-6 min-[900px]:mt-12">
-              <!-- 01 / 04 counter -->
+              <!-- Clean minimal 01 / 04 progress indicator -->
               <div
-                class="flex items-baseline gap-1.5 font-mono uppercase tracking-[0.08em]"
+                class="mt-5 flex items-center gap-4"
                 data-rules-counter
               >
-                <span data-rules-current class="text-[13px] font-semibold tabular-nums text-[#DB2777]">01</span>
-                <span class="text-[11px] text-[#4B5563]">/ 04</span>
+                <div class="flex items-baseline gap-1.5 font-mono uppercase tracking-[0.08em]">
+                  <span data-rules-current class="rules-counter-num text-[13px] font-semibold tabular-nums">01</span>
+                  <span class="rules-counter-total text-[11px]">/ 04</span>
+                </div>
+                <div
+                  class="rules-progress-track relative h-[2px] w-16 overflow-hidden rounded-full"
+                  data-rules-progress
+                  aria-hidden="true"
+                >
+                  <span
+                    data-rules-progress-fill
+                    class="rules-progress-fill absolute inset-y-0 left-0 w-full origin-left rounded-full"
+                  ></span>
+                </div>
               </div>
-
-              <!-- Vertical progress rail -->
-              <div
-                class="relative h-16 w-px bg-[#0B0C0F]/15"
-                data-rules-progress
-                aria-hidden="true"
-              >
-                <span
-                  data-rules-progress-fill
-                  class="absolute left-1/2 top-0 h-1/4 w-[2px] -translate-x-1/2 rounded-full bg-[#DB2777]"
-                ></span>
-              </div>
-
-              <!-- Geometric octagon accent (subtle logo nod, dial for active rule) -->
-              <svg
-                viewBox="0 0 64 64"
-                fill="none"
-                class="octagon-dial h-14 w-14 shrink-0 text-[#0B0C0F]/35"
-                data-rules-octagon
-                aria-hidden="true"
-              >
-                <path
-                  d="M32 8.5L49.6 15.8L55.2 32L49.6 48.2L32 55.5L14.4 48.2L8.8 32L14.4 15.8Z"
-                  stroke="currentColor"
-                  stroke-width="1.25"
-                ></path>
-                <path
-                  d="M32 20L41.5 32L32 44L22.5 32Z"
-                  stroke="#DB2777"
-                  stroke-width="1.25"
-                  opacity="0.85"
-                ></path>
-                <path
-                  d="M32 32V55.5"
-                  stroke="currentColor"
-                  stroke-width="1.25"
-                  opacity="0.45"
-                ></path>
-              </svg>
             </div>
-          </div>
 
-          <!-- Scrolling rule rows -->
-          <ol class="relative flex flex-col" data-rules-list>
-            {
-              RULES.items.map((item, index) => (
-                <RuleRow item={item} index={index} />
-              ))
-            }
-          </ol>
+            <!-- Scrolling rule rows -->
+            <ol class="relative flex flex-col" data-rules-list>
+              {
+                RULES.items.map((item, index) => (
+                  <RuleRow item={item} index={index} />
+                ))
+              }
+            </ol>
+          </div>
         </div>
-      </div>
-    </section>
+
+        <!-- Feathered frosted-glass mist veil (armed on desktop >= 768px only) -->
+        <div
+          id="rules-mist"
+          data-wipe-phase="dark"
+          class="rules-mist pointer-events-none"
+          aria-hidden="true"
+        ></div>
+        <div
+          id="rules-wipe-shimmer"
+          class="rules-wipe-shimmer pointer-events-none"
+          aria-hidden="true"
+        ></div>
+      </section>
+    </div>
   </main>
 
   <!-- Beat 04: Footer (obsidian dark) -->

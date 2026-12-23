@@ -19,28 +19,28 @@ const svgClass = 'h-11 w-11 min-[900px]:h-14 min-[900px]:w-14';
   data-rule-index={index}
 >
   <div
-    class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 py-10 min-[600px]:gap-x-6 min-[900px]:min-h-[34vh] min-[900px]:content-center min-[900px]:py-16"
+    class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 py-10 min-[600px]:gap-x-6 min-[900px]:min-h-[44vh] min-[900px]:content-center min-[900px]:py-16"
   >
-    <!-- Index number (Studio pink accent on Paper Light) -->
+    <!-- Index number -->
     <span
       data-rule-num
-      class="mt-[3px] font-mono text-[11px] font-semibold tabular-nums uppercase tracking-[0.12em] text-[#DB2777] transition-opacity duration-300"
+      class="rule-num mt-[3px] font-mono text-[11px] font-semibold tabular-nums uppercase tracking-[0.12em]"
     >
       {item.number}
     </span>
 
     <!-- Copy -->
     <div class="min-w-0">
-      <p class="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#DB2777]">
+      <p class="rule-label font-mono text-[10.5px] font-medium uppercase tracking-[0.14em]">
         {item.label}
       </p>
       <h3
         data-rule-title
-        class="mt-2.5 font-display text-[clamp(1.5rem,2.5vw,2.15rem)] font-semibold leading-[1.04] tracking-[-0.025em] text-[#0B0C0F]/85 transition-colors duration-300 group-hover:text-[#0B0C0F]"
+        class="rule-title mt-2.5 font-display text-[clamp(1.5rem,2.5vw,2.15rem)] font-semibold leading-[1.04] tracking-[-0.025em]"
       >
         {item.title}
       </h3>
-      <p class="mt-3 max-w-[48ch] text-[15px] leading-[1.64] text-[#4B5563]">
+      <p class="rule-body mt-3 max-w-[48ch] text-[15px] leading-[1.64]">
         {item.body}
       </p>
     </div>
@@ -48,7 +48,7 @@ const svgClass = 'h-11 w-11 min-[900px]:h-14 min-[900px]:w-14';
     <!-- 1.25px geometric wireframe icon (DrawSVG hook: data-rule-icon) -->
     <span
       data-rule-icon-wrap
-      class="mt-1 inline-flex shrink-0 items-center justify-center text-[#0B0C0F]/35 transition-colors duration-300 group-hover:text-[#DB2777]"
+      class="rule-icon-wrap mt-1 inline-flex shrink-0 items-center justify-center"
       aria-hidden="true"
     >
       {
@@ -142,9 +142,9 @@ const svgClass = 'h-11 w-11 min-[900px]:h-14 min-[900px]:w-14';
     </span>
   </div>
 
-  <!-- Bottom hairline divider (1px solid rgba(11,12,15,0.10)) -->
+  <!-- Bottom hairline divider -->
   <svg
-    class="rule-divider pointer-events-none absolute inset-x-0 bottom-0 h-px w-full text-[#0B0C0F]/10 transition-colors duration-300 group-hover:text-[#0B0C0F]/25"
+    class="rule-divider pointer-events-none absolute inset-x-0 bottom-0 h-px w-full"
     viewBox="0 0 1000 1"
     preserveAspectRatio="none"
     fill="none"
