@@ -1,6 +1,6 @@
 # LalipopLabs
 
-**lalipoplabs.me** — the studio site for **LalipopLabs**, an independent software studio by **celeste**. Small, fast, local-first tools, built deliberately and shipped without bloat.
+**lalipoplabs.me** — the studio site for **LalipopLabs**, an independent software studio. Small, fast, local-first tools, built deliberately and shipped without bloat.
 
 Live site: **https://lalipoplabs.me**
 
@@ -10,8 +10,8 @@ TabCrate is the studio's live product: a local-first tab and session vault for C
 
 - Website: https://tabcrate.lalipoplabs.me
 - GitHub: https://github.com/LalipopLabs/TabCrate
-- Changelog: https://tabcrate.lalipoplabs.me/changelog.html
-- Privacy: https://tabcrate.lalipoplabs.me/privacy.html
+- Changelog: https://tabcrate.lalipoplabs.me/changelog
+- Privacy: https://tabcrate.lalipoplabs.me/privacy
 
 ## Stack
 
@@ -44,7 +44,7 @@ src/data/site.ts        Site metadata, products, rules, navigation and footer li
 src/islands/            Homepage-only R3F lollipop scene
 src/layouts/            BaseLayout (meta, OG/Twitter, JSON-LD, global script)
 src/lib/                Client boot, nav, Lenis, clipboard, motion, scroll choreography
-src/pages/              /, /projects, /about, /404
+src/pages/              /, /projects, /projects/tabcrate, /about, /404
 src/styles/             Global Tailwind v4 theme and design-system utilities
 ```
 
@@ -54,6 +54,7 @@ src/styles/             Global Tailwind v4 theme and design-system utilities
 |---|---|---|
 | `/` | `dist/index.html` | Homepage with 3D lollipop (homepage only) |
 | `/projects` | `dist/projects/index.html` | Expanded TabCrate card, specs strip, What's next |
+| `/projects/tabcrate` | `dist/projects/tabcrate/index.html` | TabCrate showcase, gallery, highlights, and install links |
 | `/about` | `dist/about/index.html` | Studio overview, log, contact copy button |
 | `/404` | `dist/404.html` | Not found page (`noindex`) |
 

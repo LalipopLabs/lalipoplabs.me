@@ -115,8 +115,8 @@ export const FOOTER_LINKS = {
       links: [
         { label: 'TabCrate', href: '/projects/tabcrate', external: false },
         { label: 'All Projects', href: '/projects', external: false },
-        { label: 'Changelog', href: 'https://tabcrate.lalipoplabs.me/changelog.html', external: true },
-        { label: 'Privacy', href: 'https://tabcrate.lalipoplabs.me/privacy.html', external: true },
+        { label: 'Changelog', href: 'https://tabcrate.lalipoplabs.me/changelog', external: true },
+        { label: 'Privacy', href: 'https://tabcrate.lalipoplabs.me/privacy', external: true },
       ],
     },
     {

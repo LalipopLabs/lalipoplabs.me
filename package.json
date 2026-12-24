@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "author": "LalipopLabs",
-  "description": "lalipoplabs.me — an independent software studio by celeste.",
+  "description": "lalipoplabs.me — an independent software studio.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

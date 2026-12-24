@@ -1,8 +1,8 @@
 # LalipopLabs — Design System ("Cyber-Minimal Obsidian")
 
 > Reference for every visual and motion decision on **lalipoplabs.me**.
-> Studio: **LalipopLabs** · Maker alias: **celeste** · Live: `https://lalipoplabs.me`
-> Legal: © 2026 LalipopLabs. All rights reserved. No license file. Never use any personal real name — only `LalipopLabs` and `celeste`.
+> Studio: **LalipopLabs** · Live: `https://lalipoplabs.me`
+> Legal: © 2026 LalipopLabs. All rights reserved. No license file. Never use any personal real name — only `LalipopLabs`.
 
 ---
 
@@ -122,7 +122,7 @@ Raw source: auto-traced wireframe gem + needle on black with 12 black cutout pat
 - **Product card:** obsidian surface, hairline, pointer-tracking `#82B4FF` spotlight ring, left copy + right hand-built micro-UI; badges Edge · Firefox · Open Source · MV3.
 - **What's next card:** left text + copy-only `Say hello →` (copies email + toast, no mailto); right dashed hatch frame with inline wireframe DrawSVG + one shimmer pass on enter/hover.
 - **Rules:** sticky left title + progress rail + `01 / 04`; right rows with hairline draw, active luminance, custom 1px geometric icons.
-- **Footer:** copy-email button + separate `↗` mailto icon; link columns; credit `by celeste · © 2026 LalipopLabs. All rights reserved.`; monumental dual-layer SVG wordmark (1px hollow → iridescent fill on scrub/hover); back-to-top.
+- **Footer:** copy-email button + separate `↗` mailto icon; link columns; credit `© 2026 LalipopLabs. All rights reserved.`; monumental dual-layer SVG wordmark (1px hollow → iridescent fill on scrub/hover); back-to-top.
 - **Buttons/pills:** primary = white pill, black text (hover: ice sheen + magnetic); secondary = transparent hairline pill; badge = Geist Mono 11px uppercase hairline pill.
 - **Toast:** bottom-center glass pill, `role="status" aria-live="polite"`, auto-dismiss 2.2s.
 
