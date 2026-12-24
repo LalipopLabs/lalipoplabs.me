@@ -21,7 +21,7 @@ export const HERO = {
   sub: 'Small, fast software. Built offline-first, stripped of bloat, and engineered to feel native.',
   primaryCta: {
     label: 'Explore TabCrate',
-    href: '#tabcrate',
+    href: '/projects/tabcrate',
   },
   secondaryCta: {
     label: 'About Studio',

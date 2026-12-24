@@ -54,11 +54,13 @@ export function initLollipopMount(): () => void {
   }
 
   let disposed = false;
+  let mounted = false;
   let root: RootHandle | null = null;
   let idleId: number | null = null;
   let timerId: number | null = null;
   const win = window as RefreshWindow;
   const fine = isFinePointer();
+  const desktopMq = window.matchMedia('(min-width: 768px)');
 
   const onPointerMove = (event: PointerEvent) => {
     if (!fine) return;
@@ -73,11 +75,6 @@ export function initLollipopMount(): () => void {
     pointerState.y = 0;
   };
 
-  if (fine) {
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    document.addEventListener('mouseleave', onPointerLeave);
-  }
-
   const cancelScheduled = () => {
     if (idleId !== null && win.cancelIdleCallback) {
       win.cancelIdleCallback(idleId);
@@ -89,13 +86,8 @@ export function initLollipopMount(): () => void {
     }
   };
 
-  const teardown = () => {
-    if (disposed) return;
-    disposed = true;
+  const unmountScene = () => {
     cancelScheduled();
-    window.removeEventListener('pointermove', onPointerMove);
-    document.removeEventListener('mouseleave', onPointerLeave);
-    mountEl.dataset.webgl = 'fallback';
     if (root) {
       try {
         root.unmount();
@@ -104,11 +96,23 @@ export function initLollipopMount(): () => void {
       }
       root = null;
     }
+    mounted = false;
+    mountEl.dataset.webgl = 'fallback';
     resetLollipopState();
   };
 
-  const mountScene = async () => {
+  const teardown = () => {
     if (disposed) return;
+    disposed = true;
+    desktopMq.removeEventListener('change', onMqChange);
+    window.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('mouseleave', onPointerLeave);
+    unmountScene();
+  };
+
+  const mountScene = async () => {
+    if (disposed || mounted || !desktopMq.matches) return;
+    mounted = true;
     try {
       await ensureDevReactRefreshPreamble();
 
@@ -118,7 +122,10 @@ export function initLollipopMount(): () => void {
         import('../../islands/LollipopScene'),
       ]);
 
-      if (disposed) return;
+      if (disposed || !desktopMq.matches) {
+        mounted = false;
+        return;
+      }
 
       const reactRoot = createRoot(rootEl);
       root = reactRoot;
@@ -126,7 +133,7 @@ export function initLollipopMount(): () => void {
       reactRoot.render(
         createElement(LollipopScene, {
           onReady: () => {
-            if (!disposed) {
+            if (!disposed && desktopMq.matches) {
               mountEl.dataset.webgl = 'ready';
             }
           },
@@ -145,7 +152,7 @@ export function initLollipopMount(): () => void {
 
   // Defer hydration until after first paint / browser idle so hero text paints instantaneously
   const scheduleMount = () => {
-    if (disposed) return;
+    if (disposed || mounted || !desktopMq.matches) return;
     if (typeof win.requestIdleCallback === 'function') {
       idleId = win.requestIdleCallback(() => {
         idleId = null;
@@ -159,12 +166,37 @@ export function initLollipopMount(): () => void {
     }
   };
 
-  if (typeof window.requestAnimationFrame === 'function') {
-    window.requestAnimationFrame(() => {
+  const startDesktop = () => {
+    if (fine) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.addEventListener('mouseleave', onPointerLeave);
+    }
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        scheduleMount();
+      });
+    } else {
       scheduleMount();
-    });
+    }
+  };
+
+  const onMqChange = (e: MediaQueryListEvent) => {
+    if (e.matches) {
+      startDesktop();
+    } else {
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('mouseleave', onPointerLeave);
+      unmountScene();
+    }
+  };
+
+  desktopMq.addEventListener('change', onMqChange);
+
+  // Never load or mount Three.js on mobile viewports (< 768px) — show crisp static SVG mark instead
+  if (!desktopMq.matches) {
+    mountEl.dataset.webgl = 'fallback';
   } else {
-    scheduleMount();
+    startDesktop();
   }
 
   window.addEventListener('pagehide', teardown, { once: true });

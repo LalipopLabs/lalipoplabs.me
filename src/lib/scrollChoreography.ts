@@ -1,4 +1,4 @@
-import { getLenis } from './lenis';
+import { getLenis, setAnchorResolver } from './lenis';
 import {
   type LollipopState,
   type SiteTheme,
@@ -6,6 +6,7 @@ import {
   lollipopTarget,
   notifyWipeNav,
   resetLollipopState,
+  setLollipopRenderInRange,
   snapLollipopToTarget,
   wipeNavState,
 } from './lollipopState';
@@ -26,19 +27,20 @@ type LollipopPose = Omit<
 const CAMERA_Z = 7.2;
 const CAMERA_FOV_DEG = 36;
 const HERO_HEAD_LOCAL_TOP_Y = 1.6104; // HEAD_CENTER_Y (0.86) + HEAD_RADIUS * 1.003 (0.7504)
+const HERO_STICK_LOCAL_BOT_Y = -1.6211; // LOLLIPOP_METRICS.stickBottomY
 const HERO_HEAD_PERSP_PAD = 0.08; // perspective tangent + idle bob safety pad in world units
-const HERO_CROSS_LIFT_Y = 0.34; // high-arc upward lift (world units) so stick tip clears TabCrate top border
-const HERO_CROSS_SCALE = 0.9; // subtle temporary scale breath mid-crossover (0.90–0.92)
+const HERO_CROSS_LIFT_Y = 0.44; // high-arc upward lift (world units) so stick tip clears TabCrate top border
+const HERO_CROSS_SCALE = 0.72; // refined breath mid-crossover so sphere threads cleanly between Hero CTAs and TabCrate
 const HERO_CROSS_BANK_Z = -0.105; // ~6° graceful Z-axis bank sweeping stick left past TabCrate, leveling to 0°
-const CONTACT_FLIP_DOWN_RATIO = 0.55; // light -> dark when scrolling down past 55% vh
-const CONTACT_FLIP_UP_RATIO = 0.72; // dark -> light only when scrolling back up past 72% vh
-const WIPE_SCREEN_START = 0.04;
+const CONTACT_FLIP_DOWN_RATIO = 0.42; // light -> dark when scrolling down past 42% vh
+const CONTACT_FLIP_UP_RATIO = 0.6; // dark -> light only when scrolling back up past 60% vh
+const WIPE_SCREEN_START = 0.08;
 const WIPE_SCREEN_CENTER = 0.5;
 const WIPE_SCREEN_END = 1.12;
 const WIPE_BASE_ROT_Y = Math.PI * 2; // neutral clean front-facing start before twirl
 const WIPE_SCALE = 1.2; // tall wiper blade reaching cleanly to the bottom edge
 const WIPE_POS_Y = -0.4; // balanced beneath navbar pill with full bottom reach
-const WIPE_PIN_VH = 1.18; // snappy 118vh pin budget (inside 110vh–125vh)
+const WIPE_PIN_VH = 0.72; // crisp 72vh pin budget — eliminates dead air between Manifesto and Rule 01
 
 function clamp01(v: number): number {
   return Math.min(1, Math.max(0, v));
@@ -351,6 +353,7 @@ export function initScrollChoreography(): () => void {
     if (wordmarkRect) {
       wordmarkRect.setAttribute('width', '1200');
     }
+    delete document.documentElement.dataset.themeInstant;
     cleanups.push(attachStaticContactFlipSync());
     return () => {
       setLollipopLayer(false);
@@ -496,8 +499,8 @@ export function initScrollChoreography(): () => void {
         ease: 'power1.out',
         scrollTrigger: {
           trigger: manifesto,
-          start: 'top 76%',
-          end: 'bottom 46%',
+          start: 'top 78%',
+          end: 'bottom 58%',
           scrub: 0.35,
           invalidateOnRefresh: true,
         },
@@ -624,20 +627,23 @@ export function initScrollChoreography(): () => void {
       y0: 0,
       arcStart: 0,
       crossStart: 1,
-      crossEnd: 2,
-      y1A: 3,
-      y1B: 4,
-      y2Mid: 5,
-      y2End: 6,
-      wipeStart: 7,
-      wipeEnd: 8,
-      liftStart: 9,
+      corridorIn: 2,
+      corridorOut: 3,
+      crossEnd: 4,
+      y1A: 5,
+      y1B: 6,
+      y2Mid: 7,
+      y2End: 8,
+      wipeStart: 9,
+      wipeEnd: 10,
+      liftStart: 11,
     };
 
     let poses = getPoses();
     let crossLiftY = HERO_CROSS_LIFT_Y;
     let crossScale = HERO_CROSS_SCALE;
     let crossBankZ = HERO_CROSS_BANK_Z;
+    let corridorPosX = 0;
     let wipePinTrigger: ScrollTrigger | null = null;
     let masterTrigger: ScrollTrigger | null = null;
 
@@ -716,35 +722,65 @@ export function initScrollChoreography(): () => void {
       const manBot = docBottom(manifesto, manTop + vh * 0.95);
       const wrapTop = docTop(rulesPinWrap, manBot);
 
-      // Compute the open crossover window between Hero's CTA row and TabCrate's top border,
-      // accounting for the FULL stick length down to HERO_STICK_LOCAL_BOT_Y.
+      // Compute the open vertical corridor between Hero's CTA row right edge and TabCrate's left edge
+      // so the lollipop clears BOTH Hero CTAs and TabCrate's top border with zero overlap.
       const wide = desktopWide();
-      crossLiftY = wide ? HERO_CROSS_LIFT_Y : 0.28;
-      crossScale = wide
-        ? HERO_CROSS_SCALE
-        : Math.min(poses.hero.scale, poses.beat01A.scale) * 0.95;
+      const vw = Math.max(1, window.innerWidth);
+      const ctaItems = heroCtaRow
+        ? Array.from(heroCtaRow.querySelectorAll<HTMLElement>('a, button'))
+        : [];
+      const heroCtaRight = ctaItems.length
+        ? Math.max(...ctaItems.map((el) => el.getBoundingClientRect().right))
+        : vw * 0.31;
+      const pcRect = productCard?.getBoundingClientRect();
+      const pcLeft = pcRect ? pcRect.left : vw * 0.44;
+      const corridorCenterPx = (heroCtaRight + pcLeft) * 0.5;
+      const corridorWidthPx = Math.max(0, pcLeft - heroCtaRight);
+
+      crossLiftY = wide ? HERO_CROSS_LIFT_Y : 0.3;
+      const pxPerUnit = vh / getVisibleHeightAtZ(0);
+      const headDiamAt1 = HERO_HEAD_LOCAL_TOP_Y * 0.94 * pxPerUnit;
+      const fitScale =
+        wide && corridorWidthPx > 60
+          ? Math.min(HERO_CROSS_SCALE, Math.max(0.62, (corridorWidthPx - 16) / headDiamAt1))
+          : Math.min(poses.hero.scale, poses.beat01A.scale) * 0.88;
+      crossScale = fitScale;
       crossBankZ = wide ? HERO_CROSS_BANK_Z : -0.095;
+      corridorPosX = screenXToWorldX(corridorCenterPx / vw, 0);
 
       const peakBaseY = (poses.hero.posY + poses.beat01A.posY) * 0.5;
       const liftedHeadTopWorldY =
         peakBaseY + crossLiftY + (HERO_HEAD_LOCAL_TOP_Y + HERO_HEAD_PERSP_PAD) * crossScale;
       const liftedHeadTopPx = worldYToScreenY(liftedHeadTopWorldY, vh);
 
-      // Start crossing right as the lifted head clears below Hero's CTAs on entry,
-      // completing the sweep into the left lane while the tilted stick tip stays above TabCrate.
-      const crossStart = Math.max(1, heroCtaBottom - liftedHeadTopPx - 110);
-      const crossEnd = crossStart + 165;
+      const stickBotWorldY =
+        peakBaseY + crossLiftY + HERO_STICK_LOCAL_BOT_Y * crossScale;
+      const stickBotPx = worldYToScreenY(stickBotWorldY, vh);
+
+      // Phase 1 (crossStart -> corridorIn): sweep left from Hero right side into the corridor
+      // while the lifted stick tip stays cleanly above TabCrate's top border.
+      const maxCorridorIn = Math.max(180, pcTop - stickBotPx - 16);
+      const corridorIn = Math.min(390, maxCorridorIn);
+      const crossStart = Math.max(1, corridorIn - 165);
+      // Phase 2 (corridorIn -> corridorOut): hold X inside the open corridor until Hero CTAs
+      // scroll completely above the lollipop head.
+      const heroClearY = Math.max(corridorIn, heroCtaBottom - liftedHeadTopPx + 14);
+      const corridorOut = Math.max(corridorIn, heroClearY);
+      // Phase 3 (corridorOut -> crossEnd): glide the final leg left into Beat 01A.
+      const crossEnd = corridorOut + 125;
       const arcStart = Math.max(0, crossStart - Math.min(160, vh * 0.2));
 
       anchors.y0 = 0;
       anchors.arcStart = arcStart;
       anchors.crossStart = crossStart;
+      anchors.corridorIn = corridorIn;
+      anchors.corridorOut = corridorOut;
       anchors.crossEnd = crossEnd;
-      anchors.y1A = Math.max(crossEnd + 1, pcTop - vh * 0.22);
+      anchors.y1A = Math.max(crossEnd + 1, pcTop - vh * 0.14);
       anchors.y1B = Math.max(anchors.y1A + 1, wnTop - vh * 0.48);
       anchors.y2Mid = Math.max(anchors.y1B + 1, manTop - vh * 0.34);
       // Begin the continuous left-edge staging glide close to #rules entry so zero dead mist pause occurs
-      anchors.y2End = Math.max(anchors.y2Mid + 1, wrapTop - vh * 0.48);
+      anchors.y2End = Math.max(anchors.y2Mid + 1, wrapTop - vh * 0.42);
       anchors.wipeStart = Math.max(anchors.y2End + 1, wrapTop);
       anchors.wipeEnd = anchors.wipeStart + pinPx;
       // Lift #lollipop-root above #rules BEFORE #rules enters the viewport
@@ -758,6 +794,8 @@ export function initScrollChoreography(): () => void {
         y0,
         arcStart,
         crossStart,
+        corridorIn,
+        corridorOut,
         crossEnd,
         y1A,
         y1B,
@@ -795,6 +833,9 @@ export function initScrollChoreography(): () => void {
       // Layer elevation: lifted well BEFORE #rules enters the viewport, cleanly below <nav> (z-40)
       const shouldElevate = y >= liftStart && y < wipeEnd + 20;
       setLollipopLayer(shouldElevate);
+
+      // Pause WebGL render loop cleanly once the lollipop exits past the wipe
+      setLollipopRenderInRange(y < wipeEnd + 20);
 
       // Post-wipe: cleanly exited off-screen right — ZERO boomerang back across #rules
       if (y >= wipeEnd) {
@@ -837,33 +878,43 @@ export function initScrollChoreography(): () => void {
         lerpPose(poses.beat01A, poses.beat01B, t);
       } else {
         const t = clamp01((y - y0) / Math.max(1, y1A - y0));
-        // Right-to-left crossover sweep across the corridor between Hero and TabCrate
-        const xT =
-          y <= crossStart
-            ? 0
-            : y >= crossEnd
-              ? 1
-              : smoothstep01((y - crossStart) / Math.max(1, crossEnd - crossStart));
 
-        // High-arc parabolic upward lift + scale breath + Z-axis bank into the leftward sweep,
-        // holding peak lift while crossing above TabCrate's top border, then easing smoothly to 0.
+        // High-arc parabolic upward lift + scale breath while threading the corridor
+        // between Hero CTAs and TabCrate, then easing cleanly into Beat 01A.
         let arcK = 0;
         if (y > arcStart && y < y1A) {
           if (y <= crossStart) {
             const u = clamp01((y - arcStart) / Math.max(1, crossStart - arcStart));
             arcK = Math.sin(u * Math.PI * 0.5) ** 2;
-          } else if (y <= crossEnd) {
-            arcK = 0.92 + 0.08 * Math.sin(xT * Math.PI);
+          } else if (y <= corridorOut) {
+            arcK = 1;
           } else {
-            const u = clamp01((y - crossEnd) / Math.max(1, y1A - crossEnd));
+            const u = clamp01((y - corridorOut) / Math.max(1, y1A - corridorOut));
             arcK = Math.cos(u * Math.PI * 0.5) ** 2;
           }
         }
 
-        // Smooth bank/tilt peaking mid-crossover and leveling cleanly back to 0° in Beat 01A
-        const bankK = Math.sin(xT * Math.PI);
+        // Compute horizontal X across the 3-part corridor path (Hero right -> corridor -> Beat 01A)
+        let targetX = poses.hero.posX;
+        let bankK = 0;
+        if (y <= crossStart) {
+          targetX = poses.hero.posX;
+        } else if (y <= corridorIn) {
+          const u = smoothstep01((y - crossStart) / Math.max(1, corridorIn - crossStart));
+          targetX = poses.hero.posX + (corridorPosX - poses.hero.posX) * u;
+          bankK = Math.sin(u * Math.PI) * 0.7;
+        } else if (y <= corridorOut) {
+          targetX = corridorPosX;
+        } else if (y <= crossEnd) {
+          const u = smoothstep01((y - corridorOut) / Math.max(1, crossEnd - corridorOut));
+          targetX = corridorPosX + (poses.beat01A.posX - corridorPosX) * u;
+          bankK = Math.sin(u * Math.PI) * 0.5;
+        } else {
+          targetX = poses.beat01A.posX;
+        }
 
-        lerpPose(poses.hero, poses.beat01A, t, xT);
+        lerpPose(poses.hero, poses.beat01A, t, 0);
+        lollipopTarget.posX = targetX;
         lollipopTarget.posY += crossLiftY * arcK;
         lollipopTarget.scale =
           lollipopTarget.scale + (crossScale - lollipopTarget.scale) * arcK;
@@ -939,6 +990,66 @@ export function initScrollChoreography(): () => void {
 
     measureAnchors();
 
+    // Immediately jump to the exact post-wipe Paper Light position for `#rules` anchor visits
+    let rulesHashLocked = false;
+    const syncToRulesEnd = (instant = true) => {
+      measureAnchors();
+      const targetY = anchors.wipeEnd;
+      if (instant) {
+        document.documentElement.dataset.themeInstant = 'true';
+      }
+      const lenis = getLenis();
+      if (lenis && instant) {
+        lenis.scrollTo(targetY, { immediate: true });
+      } else {
+        window.scrollTo({
+          top: targetY,
+          behavior: instant ? 'instant' : 'auto',
+        });
+      }
+      isContactDark = false;
+      evaluate(targetY);
+      snapLollipopToTarget();
+      applyRulesVeil(1, false);
+      applyGlobalTheme('light', 'light', 'studio');
+      setLollipopLayer(false);
+      setLollipopRenderInRange(false);
+      if (ruleRows.length) {
+        ruleRows.forEach((r, idx) => {
+          r.dataset.active = idx === 0 ? 'true' : 'false';
+        });
+      }
+      if (rulesCurrent) rulesCurrent.textContent = '01';
+      if (rulesProgressFill) gsap.set(rulesProgressFill, { scaleX: 0 });
+      if (instant) {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            delete document.documentElement.dataset.themeInstant;
+          });
+        });
+      }
+    };
+
+    const onAnchorResolve = (hashId: string): number | null => {
+      if (hashId !== 'rules') return null;
+      rulesHashLocked = false;
+      measureAnchors();
+      // Sync visual wipe + light theme immediately on click so there is zero black flash
+      window.requestAnimationFrame(() => {
+        syncToRulesEnd(true);
+      });
+      return anchors.wipeEnd;
+    };
+    setAnchorResolver(onAnchorResolve);
+
+    const onHashChange = () => {
+      if (window.location.hash === '#rules') {
+        rulesHashLocked = false;
+        syncToRulesEnd(true);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+
     masterTrigger = ScrollTrigger.create({
       start: 0,
       end: 'max',
@@ -946,20 +1057,47 @@ export function initScrollChoreography(): () => void {
       onUpdate: (self) => evaluate(self.scroll()),
     });
 
-    evaluate(window.scrollY);
-    snapLollipopToTarget();
+    const isInitialRulesHash = window.location.hash === '#rules';
+    if (isInitialRulesHash) {
+      rulesHashLocked = true;
+      const releaseRulesLock = () => {
+        rulesHashLocked = false;
+      };
+      window.addEventListener('wheel', releaseRulesLock, { once: true, passive: true });
+      window.addEventListener('touchstart', releaseRulesLock, { once: true, passive: true });
+      window.addEventListener('keydown', releaseRulesLock, { once: true });
+      syncToRulesEnd(true);
+    } else {
+      evaluate(window.scrollY);
+      snapLollipopToTarget();
+    }
 
     const onRefresh = () => {
       measureAnchors();
+      if (rulesHashLocked && window.location.hash === '#rules') {
+        syncToRulesEnd(true);
+        return;
+      }
       evaluate(masterTrigger?.scroll() ?? window.scrollY);
       snapLollipopToTarget();
     };
     ScrollTrigger.addEventListener('refresh', onRefresh);
 
+    const onWindowLoad = () => {
+      if (rulesHashLocked && window.location.hash === '#rules') {
+        syncToRulesEnd(true);
+      }
+    };
+    window.addEventListener('load', onWindowLoad, { once: true });
+
     return () => {
+      setAnchorResolver(null);
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('load', onWindowLoad);
       ScrollTrigger.removeEventListener('refresh', onRefresh);
       masterTrigger?.kill();
       wipePinTrigger?.kill();
+      setLollipopRenderInRange(true);
       wipeNavState.pinActive = false;
       wipeNavState.wipeProgress = 0;
       wipeNavState.theme = 'dark';
@@ -985,6 +1123,7 @@ export function initScrollChoreography(): () => void {
   // Mobile (< 768px): native momentum scroll, NO pin, NO frosted veil, direct Paper Light #rules -> dark footer flip
   mm.add('(max-width: 767px)', () => {
     setLollipopLayer(false);
+    setLollipopRenderInRange(false);
     if (rules) {
       rules.dataset.wipeArmed = 'false';
       rules.dataset.wipeDone = 'false';
@@ -995,184 +1134,29 @@ export function initScrollChoreography(): () => void {
     }
     const detachContactFlip = attachStaticContactFlipSync();
 
-    const poses = {
-      hero: {
-        posX: 0,
-        posY: 0.96,
-        posZ: -0.35,
-        rotX: 0.08,
-        rotY: -0.22,
-        rotZ: 0.03,
-        scale: 0.42,
-        glassOpacity: 1,
-        wireOpacity: 0.4,
-        blueMix: 0,
-        prismMix: 0,
-        scanlineOpacity: 0.2,
-        scanlineProgress: 0.35,
-        introOpacity: 1,
-      },
-      beat01A: {
-        posX: 0,
-        posY: 0.96,
-        posZ: -1.35,
-        rotX: 0.1,
-        rotY: Math.PI * 0.45,
-        rotZ: -0.05,
-        scale: 0.44,
-        glassOpacity: 0.18,
-        wireOpacity: 0.14,
-        blueMix: 1,
-        prismMix: 0,
-        scanlineOpacity: 0.1,
-        scanlineProgress: 0.45,
-        introOpacity: 1,
-      },
-      beat01B: {
-        posX: 0,
-        posY: 0.88,
-        posZ: -1.35,
-        rotX: 0.12,
-        rotY: Math.PI * 0.84,
-        rotZ: 0.04,
-        scale: 0.44,
-        glassOpacity: 0.18,
-        wireOpacity: 0.16,
-        blueMix: 1,
-        prismMix: 0,
-        scanlineOpacity: 0.12,
-        scanlineProgress: 0.65,
-        introOpacity: 1,
-      },
-      beat02Mid: {
-        posX: 0,
-        posY: 1.12,
-        posZ: -1.1,
-        rotX: 0.1,
-        rotY: Math.PI * 1.18,
-        rotZ: -0.02,
-        scale: 0.44,
-        glassOpacity: 0.32,
-        wireOpacity: 0.42,
-        blueMix: 0,
-        prismMix: 0,
-        scanlineOpacity: 0.3,
-        scanlineProgress: 0.35,
-        introOpacity: 1,
-      },
-      beat02End: {
-        posX: 0,
-        posY: 1.2,
-        posZ: -1.0,
-        rotX: 0.14,
-        rotY: Math.PI * 1.85,
-        rotZ: 0.04,
-        scale: 0.44,
-        glassOpacity: 0.02,
-        wireOpacity: 0.6,
-        blueMix: 0,
-        prismMix: 0,
-        scanlineOpacity: 0.52,
-        scanlineProgress: 1.3,
-        introOpacity: 1,
-      },
-      beat03Exit: {
-        posX: 0,
-        posY: 2.4,
-        posZ: -1.6,
-        rotX: 0.2,
-        rotY: Math.PI * 2.35,
-        rotZ: 0.12,
-        scale: 0.34,
-        glassOpacity: 0,
-        wireOpacity: 0,
-        blueMix: 0,
-        prismMix: 0,
-        scanlineOpacity: 0,
-        scanlineProgress: 1.65,
-        introOpacity: 0,
-      },
-    };
-
-    const anchors = {
-      y0: 0,
-      y1A: 1,
-      y1B: 2,
-      y2Mid: 3,
-      y2End: 4,
-      y3Exit: 5,
-    };
-
-    const measureAnchors = () => {
-      const vh = Math.max(1, window.innerHeight);
-      const sy = window.scrollY;
-      const docTop = (el: Element | null, fallback: number) =>
-        el ? el.getBoundingClientRect().top + sy : fallback;
-      const docBottom = (el: Element | null, fallback: number) =>
-        el ? el.getBoundingClientRect().bottom + sy : fallback;
-
-      const pcTop = docTop(productCard, vh * 1.1);
-      const wnTop = docTop(whatsNext, pcTop + vh * 0.65);
-      const manTop = docTop(manifesto, wnTop + vh * 0.55);
-      const manBot = docBottom(manifesto, manTop + vh * 0.95);
-      const rulesTop = docTop(rules, manBot);
-
-      anchors.y0 = 0;
-      anchors.y1A = Math.max(anchors.y0 + 1, pcTop - vh * 0.24);
-      anchors.y1B = Math.max(anchors.y1A + 1, wnTop - vh * 0.48);
-      anchors.y2Mid = Math.max(anchors.y1B + 1, manTop - vh * 0.34);
-      anchors.y2End = Math.max(anchors.y2Mid + 1, rulesTop - vh * 1.02);
-      anchors.y3Exit = Math.max(anchors.y2End + 1, rulesTop - vh * 0.82);
-    };
-
-    let masterTrigger: ScrollTrigger | null = null;
-
-    const evaluate = (scrollPos?: number) => {
-      const y = Math.max(0, scrollPos ?? masterTrigger?.scroll() ?? window.scrollY);
-      const { y0, y1A, y1B, y2Mid, y2End, y3Exit } = anchors;
-
-      if (y >= y3Exit) {
-        lerpPose(poses.beat03Exit, poses.beat03Exit, 0);
-      } else if (y >= y2End) {
-        const t = smoothstep01((y - y2End) / Math.max(1, y3Exit - y2End));
-        lerpPose(poses.beat02End, poses.beat03Exit, t);
-      } else if (y >= y2Mid) {
-        const t = (y - y2Mid) / Math.max(1, y2End - y2Mid);
-        lerpPose(poses.beat02Mid, poses.beat02End, t);
-      } else if (y >= y1B) {
-        const t = (y - y1B) / Math.max(1, y2Mid - y1B);
-        lerpPose(poses.beat01B, poses.beat02Mid, t);
-      } else if (y >= y1A) {
-        const t = (y - y1A) / Math.max(1, y1B - y1A);
-        lerpPose(poses.beat01A, poses.beat01B, t);
-      } else {
-        const t = (y - y0) / Math.max(1, y1A - y0);
-        lerpPose(poses.hero, poses.beat01A, t);
+    // Ensure direct /#rules navigation on mobile lands cleanly on Paper Light #rules
+    const onMobileRulesHash = () => {
+      if (window.location.hash === '#rules' && rules) {
+        isContactDark = false;
+        applyGlobalTheme('light', 'light', 'studio');
+        const top = rules.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.max(0, top - 72), behavior: 'instant' });
       }
     };
-
-    measureAnchors();
-    masterTrigger = ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      invalidateOnRefresh: true,
-      onUpdate: (self) => evaluate(self.scroll()),
-    });
-
-    evaluate(window.scrollY);
-    snapLollipopToTarget();
-
-    const onRefresh = () => {
-      measureAnchors();
-      evaluate(masterTrigger?.scroll() ?? window.scrollY);
-      snapLollipopToTarget();
-    };
-    ScrollTrigger.addEventListener('refresh', onRefresh);
+    if (window.location.hash === '#rules') {
+      window.requestAnimationFrame(() => {
+        onMobileRulesHash();
+        delete document.documentElement.dataset.themeInstant;
+      });
+    } else {
+      delete document.documentElement.dataset.themeInstant;
+    }
+    window.addEventListener('hashchange', onMobileRulesHash);
 
     return () => {
+      window.removeEventListener('hashchange', onMobileRulesHash);
       detachContactFlip();
-      ScrollTrigger.removeEventListener('refresh', onRefresh);
-      masterTrigger?.kill();
+      setLollipopRenderInRange(true);
     };
   });
 

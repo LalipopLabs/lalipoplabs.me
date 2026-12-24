@@ -84,6 +84,33 @@ export function notifyWipeNav(): void {
   }
 }
 
+/**
+ * Shared render-loop gating state for the Three.js WebGL scene.
+ * Lets scroll choreography pause the requestAnimationFrame loop completely
+ * when the lollipop has exited past the #rules wipe (or on mobile / hidden tab).
+ */
+export const lollipopRenderState = {
+  inRange: true,
+};
+
+type RenderStateListener = () => void;
+const renderStateListeners = new Set<RenderStateListener>();
+
+export function subscribeLollipopRenderState(listener: RenderStateListener): () => void {
+  renderStateListeners.add(listener);
+  return () => {
+    renderStateListeners.delete(listener);
+  };
+}
+
+export function setLollipopRenderInRange(inRange: boolean): void {
+  if (lollipopRenderState.inRange === inRange) return;
+  lollipopRenderState.inRange = inRange;
+  for (const listener of renderStateListeners) {
+    listener();
+  }
+}
+
 export function snapLollipopToTarget(): void {
   Object.assign(lollipopState, lollipopTarget);
 }
@@ -91,6 +118,10 @@ export function snapLollipopToTarget(): void {
 export function resetLollipopState(): void {
   Object.assign(lollipopTarget, LOLLIPOP_DEFAULTS);
   Object.assign(lollipopState, LOLLIPOP_DEFAULTS);
+  lollipopRenderState.inRange = true;
+  for (const listener of renderStateListeners) {
+    listener();
+  }
   wipeNavState.theme = 'dark';
   wipeNavState.pinActive = false;
   wipeNavState.wipeProgress = 0;

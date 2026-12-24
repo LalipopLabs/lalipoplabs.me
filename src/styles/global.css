@@ -55,7 +55,7 @@
   --color-obsidian-800: #111116;
   --color-paper: #ffffff;
   --color-ash: #a1a1aa;
-  --color-dim: #71717a;
+  --color-dim: #8f8f99;
   --color-charcoal: #26262c;
   --color-ice: #82b4ff;
   --color-mist: #dcebff;
@@ -83,14 +83,14 @@
     color-scheme: dark;
     --nav-h: 64px;
     --gutter: 24px;
-    --theme-bg-dur: 750ms;
+    --theme-bg-dur: 700ms;
     --theme-bg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
-    --theme-ink-dur: 450ms;
+    --theme-ink-dur: 260ms;
     --theme-ink-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   html[data-theme-transition="wipe"] {
     --theme-bg-dur: 550ms;
-    --theme-ink-dur: 380ms;
+    --theme-ink-dur: 260ms;
   }
   @media (min-width: 768px) {
     :root {
@@ -173,7 +173,7 @@
   line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.46);
+  color: #a1a1aa;
   font-variant-numeric: tabular-nums;
 }
 
@@ -338,7 +338,7 @@
 }
 
 .nav-header[data-nav-theme="light"] .nav-link {
-  color: rgba(11, 12, 15, 0.72);
+  color: rgba(11, 12, 15, 0.78);
 }
 
 .nav-header[data-nav-theme="light"] .nav-link.is-active {
@@ -351,7 +351,7 @@
 }
 
 .nav-header[data-nav-theme="light"] .nav-ext {
-  color: rgba(11, 12, 15, 0.45);
+  color: #52525b;
 }
 
 .nav-header[data-nav-theme="light"] .nav-mobile-toggle {
@@ -369,12 +369,12 @@
 }
 
 .nav-header[data-nav-theme="light"] .nav-drawer-eyebrow {
-  color: rgba(11, 12, 15, 0.55);
+  color: #52525b;
 }
 
 .nav-header[data-nav-theme="light"] .nav-drawer-close {
   border-color: rgba(11, 12, 15, 0.14);
-  color: rgba(11, 12, 15, 0.7);
+  color: rgba(11, 12, 15, 0.78);
 }
 
 .nav-header[data-nav-theme="light"] .nav-drawer-link {
@@ -453,6 +453,12 @@ html[data-site-theme="light"] body {
   background-color: #f5f5f7;
 }
 
+/* Instant snap used for direct /#rules hash landing so there is zero dark flash */
+html[data-theme-instant="true"],
+html[data-theme-instant="true"] * {
+  transition-duration: 0ms !important;
+}
+
 /* ---------------------------------------------------------------------------
    Dual-Theme #rules + #contact + #footer Stage + Feathered Frosted-Glass Veil
    Studio-dim cadence: 750ms background / 450ms ink (550ms / 380ms during wipe)
@@ -507,7 +513,7 @@ html[data-site-theme="light"] body {
 .rules-section[data-rules-theme="light"] .rules-counter-num,
 .rules-section[data-rules-theme="light"] .rule-num,
 .rules-section[data-rules-theme="light"] .rule-label {
-  color: #db2777;
+  color: #be185d;
 }
 .rules-section[data-rules-theme="light"] .rules-heading,
 .rules-section[data-rules-theme="light"] .rules-builder {
@@ -516,7 +522,7 @@ html[data-site-theme="light"] body {
 .rules-section[data-rules-theme="light"] .rules-body,
 .rules-section[data-rules-theme="light"] .rules-counter-total,
 .rules-section[data-rules-theme="light"] .rule-body {
-  color: #4b5563;
+  color: #52525b;
 }
 .rules-section[data-rules-theme="light"] .rules-builder {
   border-left-color: rgba(11, 12, 15, 0.16);
@@ -525,21 +531,21 @@ html[data-site-theme="light"] body {
   background-color: rgba(11, 12, 15, 0.12);
 }
 .rules-section[data-rules-theme="light"] .rules-progress-fill {
-  background-color: #db2777;
+  background-color: #be185d;
 }
 .rules-section[data-rules-theme="light"] .rule-title {
-  color: rgba(11, 12, 15, 0.85);
+  color: rgba(11, 12, 15, 0.88);
 }
 .rules-section[data-rules-theme="light"] .rule-row:hover .rule-title,
 .rules-section[data-rules-theme="light"] [data-rule-row][data-active="true"] [data-rule-title] {
   color: #0b0c0f;
 }
 .rules-section[data-rules-theme="light"] .rule-icon-wrap {
-  color: rgba(11, 12, 15, 0.35);
+  color: rgba(11, 12, 15, 0.38);
 }
 .rules-section[data-rules-theme="light"] .rule-row:hover .rule-icon-wrap,
 .rules-section[data-rules-theme="light"] [data-rule-row][data-active="true"] [data-rule-icon-wrap] {
-  color: #db2777;
+  color: #be185d;
 }
 .rules-section[data-rules-theme="light"] .rule-divider {
   color: rgba(11, 12, 15, 0.1);
@@ -620,7 +626,7 @@ html[data-site-theme="light"] body {
     linear-gradient(
       to right,
       transparent 0%,
-      transparent calc(var(--wipe-x, 0%) - 160px),
+      transparent calc(var(--wipe-x, 0%) - 120px),
       #000 var(--wipe-x, 0%),
       #000 100%
     ),
@@ -630,7 +636,7 @@ html[data-site-theme="light"] body {
     linear-gradient(
       to right,
       transparent 0%,
-      transparent calc(var(--wipe-x, 0%) - 160px),
+      transparent calc(var(--wipe-x, 0%) - 120px),
       #000 var(--wipe-x, 0%),
       #000 100%
     ),
@@ -733,13 +739,13 @@ html[data-site-theme="light"] body {
   color: #0b0c0f;
 }
 .contact-section[data-contact-theme="light"] .contact-eyebrow {
-  color: #db2777;
+  color: #be185d;
 }
 .contact-section[data-contact-theme="light"] .contact-heading {
   color: #0b0c0f;
 }
 .contact-section[data-contact-theme="light"] .contact-body {
-  color: #4b5563;
+  color: #52525b;
 }
 .contact-section[data-contact-theme="light"] .contact-cta-pill {
   background-color: #0b0c0f;
@@ -771,7 +777,7 @@ html[data-site-theme="light"] body {
   color: #ffffff;
 }
 .contact-section[data-contact-theme="dark"] .contact-body {
-  color: rgba(255, 255, 255, 0.66);
+  color: rgba(255, 255, 255, 0.72);
 }
 .contact-section[data-contact-theme="dark"] .contact-cta-pill {
   background-color: #ffffff;
@@ -833,7 +839,7 @@ html[data-site-theme="light"] body {
   border-top-color: rgba(255, 255, 255, 0.1);
 }
 .footer-surface[data-footer-theme="dark"] .footer-studio-note {
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.72);
 }
 .footer-surface[data-footer-theme="dark"] .footer-compact-email {
   color: #e4e4e7;
@@ -853,7 +859,7 @@ html[data-site-theme="light"] body {
 .footer-surface[data-footer-theme="dark"] .footer-icon-btn {
   border-color: rgba(255, 255, 255, 0.16);
   background-color: rgba(255, 255, 255, 0.02);
-  color: #71717a;
+  color: #a1a1aa;
 }
 .footer-surface[data-footer-theme="dark"] .footer-email:hover .footer-icon-btn {
   border-color: rgba(255, 255, 255, 0.3);
@@ -871,16 +877,16 @@ html[data-site-theme="light"] body {
   color: #ffffff;
 }
 .footer-surface[data-footer-theme="dark"] .footer-col-label {
-  color: #71717a;
+  color: #a1a1aa;
 }
 .footer-surface[data-footer-theme="dark"] .footer-link {
-  color: #a1a1aa;
+  color: #d4d4d8;
 }
 .footer-surface[data-footer-theme="dark"] .footer-link:hover {
   color: #ffffff;
 }
 .footer-surface[data-footer-theme="dark"] .footer-link-ext {
-  color: #71717a;
+  color: #a1a1aa;
 }
 .footer-surface[data-footer-theme="dark"] .footer-link:hover .footer-link-ext {
   color: #ffffff;
@@ -889,7 +895,7 @@ html[data-site-theme="light"] body {
   border-color: rgba(255, 255, 255, 0.07);
 }
 .footer-surface[data-footer-theme="dark"] .footer-copyright {
-  color: #71717a;
+  color: #a1a1aa;
 }
 .footer-surface[data-footer-theme="dark"] .footer-back-top {
   border-color: rgba(255, 255, 255, 0.1);
@@ -911,13 +917,13 @@ html[data-site-theme="light"] body {
   border-top-color: rgba(11, 12, 15, 0.08);
 }
 .footer-surface[data-footer-theme="light"] .footer-studio-note {
-  color: #4b5563;
+  color: #52525b;
 }
 .footer-surface[data-footer-theme="light"] .footer-compact-email {
   color: #0b0c0f;
 }
 .footer-surface[data-footer-theme="light"] .footer-compact-email:hover {
-  color: #db2777;
+  color: #be185d;
 }
 .footer-surface[data-footer-theme="light"] .footer-email {
   color: #0b0c0f;
@@ -949,25 +955,25 @@ html[data-site-theme="light"] body {
   color: #ffffff;
 }
 .footer-surface[data-footer-theme="light"] .footer-col-label {
-  color: #6b7280;
+  color: #52525b;
 }
 .footer-surface[data-footer-theme="light"] .footer-link {
   color: #0b0c0f;
 }
 .footer-surface[data-footer-theme="light"] .footer-link:hover {
-  color: #db2777;
+  color: #be185d;
 }
 .footer-surface[data-footer-theme="light"] .footer-link-ext {
-  color: #6b7280;
+  color: #52525b;
 }
 .footer-surface[data-footer-theme="light"] .footer-link:hover .footer-link-ext {
-  color: #db2777;
+  color: #be185d;
 }
 .footer-surface[data-footer-theme="light"] .footer-bottom-bar {
   border-color: rgba(11, 12, 15, 0.1);
 }
 .footer-surface[data-footer-theme="light"] .footer-copyright {
-  color: #6b7280;
+  color: #52525b;
 }
 .footer-surface[data-footer-theme="light"] .footer-back-top {
   border-color: rgba(11, 12, 15, 0.16);

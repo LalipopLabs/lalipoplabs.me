@@ -9,6 +9,17 @@ export function getLenis(): Lenis | null {
   return lenisInstance;
 }
 
+type AnchorResolver = (hashId: string) => number | null;
+let anchorResolver: AnchorResolver | null = null;
+
+/**
+ * Registers a custom scroll-top resolver for hash anchors (used on the homepage
+ * so `#rules` lands immediately at the post-wipe Paper Light position).
+ */
+export function setAnchorResolver(resolver: AnchorResolver | null): void {
+  anchorResolver = resolver;
+}
+
 export function initLenis(): () => void {
   registerMotionPlugins();
   ScrollTrigger.config({ ignoreMobileResize: true });
@@ -62,6 +73,26 @@ export function initLenis(): () => void {
     if (!dest) return;
 
     event.preventDefault();
+    const resolvedTop = anchorResolver?.(hashId) ?? null;
+
+    if (resolvedTop !== null) {
+      if (lenisInstance && !prefersReducedMotion()) {
+        lenisInstance.scrollTo(Math.max(0, resolvedTop), {
+          immediate: hashId === 'rules',
+          duration: hashId === 'rules' ? 0 : 1.05,
+        });
+      } else {
+        window.scrollTo({
+          top: Math.max(0, resolvedTop),
+          behavior: hashId === 'rules' || prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+      }
+      if (window.location.hash !== url.hash) {
+        history.pushState(null, '', url.hash);
+      }
+      return;
+    }
+
     const offset = hashId === 'top' ? 0 : -96;
 
     if (lenisInstance && !prefersReducedMotion()) {

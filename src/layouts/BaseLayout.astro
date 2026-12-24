@@ -78,6 +78,13 @@ const structuredData = jsonLd ?? (page === 'home' ? organizationJsonLd : null);
           document.documentElement.classList.remove('motion-ready');
         }, 1800);
       }
+      if (
+        (window.location.pathname === '/' || window.location.pathname === '/index.html') &&
+        window.location.hash === '#rules'
+      ) {
+        document.documentElement.dataset.siteTheme = 'light';
+        document.documentElement.dataset.themeInstant = 'true';
+      }
     </script>
   </head>
   <body data-page={page} class="bg-void font-body text-paper antialiased">

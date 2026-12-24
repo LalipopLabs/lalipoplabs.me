@@ -34,20 +34,20 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
       <!-- Beat 00: Hero -->
       <section
         id="hero"
-        class="relative flex min-h-[100svh] flex-col justify-end pb-20 pt-[330px] min-[900px]:justify-center min-[900px]:pb-16 min-[900px]:pt-24"
+        class="relative flex min-h-[100svh] flex-col justify-end pb-14 pt-[276px] min-[900px]:justify-center min-[900px]:pb-16 min-[900px]:pt-24"
       >
         <div class="my-auto w-full min-[900px]:max-w-[740px]">
           <p
             data-hero-eyebrow
             data-scramble-text={HERO.eyebrow}
-            class="hud mb-6 text-ash"
+            class="hud mb-5 text-ash min-[900px]:mb-6"
           >
             {HERO.eyebrow}
           </p>
 
           <h1
             data-hero-title
-            class="font-display text-[clamp(2.3rem,6.5vw,6.3rem)] font-bold uppercase leading-[0.95] tracking-[-0.03em]"
+            class="font-display text-[clamp(2.75rem,6.5vw,6.3rem)] font-bold uppercase leading-[0.94] tracking-[-0.035em] min-[900px]:leading-[0.95] min-[900px]:tracking-[-0.03em]"
           >
             <span class="block pb-[0.04em] text-paper">{HERO.line1}</span>
             <span class="text-chrome block pb-[0.06em]">{HERO.line2}</span>
@@ -90,7 +90,7 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
         data-beat="01"
         data-product-accent={flagshipProject?.data.accent ?? '#82B4FF'}
         aria-label="Products"
-        class="relative scroll-mt-24 border-t border-white/[0.07] py-20 min-[900px]:pb-28 min-[900px]:pt-[19.5rem]"
+        class="relative scroll-mt-24 border-t border-white/[0.07] py-16 min-[900px]:pb-24 min-[900px]:pt-44"
       >
         <div
           class="flex flex-col gap-5 min-[900px]:ml-auto min-[900px]:w-[58%] min-[900px]:max-w-[780px] min-[1200px]:w-[57%]"
@@ -105,7 +105,7 @@ const rulesTitleAccent = RULES.title.slice(rulesTitleIndex);
         id="manifesto"
         data-beat="02"
         aria-labelledby="manifesto-heading"
-        class="relative flex min-h-[72svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] pb-16 pt-24 min-[900px]:min-h-[76svh] min-[900px]:pb-16 min-[900px]:pt-24"
+        class="relative flex min-h-[58svh] scroll-mt-24 items-center overflow-hidden border-t border-white/[0.07] pb-12 pt-16 min-[900px]:min-h-[58svh] min-[900px]:pb-14 min-[900px]:pt-20"
       >
         <!-- Subtle dark radial readability scrim over the fixed 3D canvas -->
         <div

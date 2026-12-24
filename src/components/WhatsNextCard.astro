@@ -14,27 +14,29 @@ const { id = LAB_STRIP.id, class: className = '' } = Astro.props;
   data-whats-next
   aria-label="In the Lab"
   class:list={[
-    'lab-strip flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-[20px] border border-dashed border-white/[0.14] bg-obsidian-900/75 px-5 py-3.5 backdrop-blur-[8px] transition-colors duration-200 hover:border-white/[0.24]',
+    'lab-strip flex flex-col gap-2.5 rounded-[20px] border border-dashed border-white/[0.14] bg-obsidian-900/75 px-5 py-3.5 backdrop-blur-[8px] transition-colors duration-200 hover:border-white/[0.24] min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between min-[600px]:gap-5',
     className,
   ]}
 >
-  <div class="flex min-w-0 items-center gap-3">
-    <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-      <span class="lab-dot-ping absolute inline-flex h-full w-full rounded-full bg-white/45 opacity-60"></span>
-      <span class="relative inline-flex h-2 w-2 rounded-full bg-[#94A3B8]"></span>
-    </span>
-    <span class="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.12em] text-paper">
-      {LAB_STRIP.label}
-    </span>
-    <span class="hidden h-3.5 w-px bg-white/15 min-[560px]:inline-block" aria-hidden="true"></span>
-    <p class="truncate text-[13.5px] text-ash min-[560px]:whitespace-normal">
+  <div class="flex min-w-0 flex-col gap-1.5 min-[600px]:flex-row min-[600px]:items-center min-[600px]:gap-3">
+    <div class="flex shrink-0 items-center gap-2.5">
+      <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+        <span class="lab-dot-ping absolute inline-flex h-full w-full rounded-full bg-white/45 opacity-60"></span>
+        <span class="relative inline-flex h-2 w-2 rounded-full bg-[#94A3B8]"></span>
+      </span>
+      <span class="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-paper">
+        {LAB_STRIP.label}
+      </span>
+    </div>
+    <span class="hidden h-3.5 w-px shrink-0 bg-white/15 min-[600px]:inline-block" aria-hidden="true"></span>
+    <p class="min-w-0 text-[13.5px] leading-[1.5] text-ash">
       {LAB_STRIP.status}
     </p>
   </div>
 
   <a
     href={LAB_STRIP.ctaHref}
-    class="group inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-dim transition-colors duration-200 hover:text-paper"
+    class="group -mx-2 -my-1.5 inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start rounded-full px-2 font-mono text-[11px] uppercase tracking-[0.09em] text-ash transition-colors duration-200 hover:text-paper min-[600px]:self-auto"
   >
     <span>{LAB_STRIP.ctaLabel}</span>
     <span

@@ -1,5 +1,5 @@
-import { Canvas, useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ACESFilmicToneMapping,
   Color,
@@ -10,7 +10,13 @@ import {
   type PerspectiveCamera,
   type PointLight,
 } from 'three';
-import { lollipopState, lollipopTarget, pointerState } from '../lib/lollipopState';
+import {
+  lollipopRenderState,
+  lollipopState,
+  lollipopTarget,
+  pointerState,
+  subscribeLollipopRenderState,
+} from '../lib/lollipopState';
 import { CandyLollipop } from './CandyLollipop';
 import { GlassShell } from './GlassShell';
 import {
@@ -36,7 +42,14 @@ const PRISM_LIGHT = new Color();
 const WORK_COLOR = new Color();
 const DARK_RIM_COLOR = new Color();
 
-function LollipopRig({ onReady }: { onReady?: () => void }) {
+function LollipopRig({
+  active,
+  onReady,
+}: {
+  active: boolean;
+  onReady?: () => void;
+}) {
+  const { invalidate } = useThree();
   const groupRef = useRef<Group | null>(null);
   const ambientLightRef = useRef<AmbientLight | null>(null);
   const keyLightRef = useRef<DirectionalLight | null>(null);
@@ -63,13 +76,28 @@ function LollipopRig({ onReady }: { onReady?: () => void }) {
     };
   }, [crystalGeometry, edgesGeometry]);
 
+  // When paused (offscreen past wipe or hidden tab), hide & request one clean clear frame
+  useEffect(() => {
+    if (!active && groupRef.current && !lollipopRenderState.inRange) {
+      groupRef.current.visible = false;
+      invalidate();
+    } else if (active) {
+      invalidate();
+    }
+  }, [active, invalidate]);
+
   useFrame(({ camera }, rawDelta) => {
     if (!readyNotifiedRef.current) {
       readyNotifiedRef.current = true;
       onReady?.();
     }
 
-    if (typeof document !== 'undefined' && document.hidden) return;
+    if (!active || (typeof document !== 'undefined' && document.hidden)) {
+      if (groupRef.current && !lollipopRenderState.inRange) {
+        groupRef.current.visible = false;
+      }
+      return;
+    }
 
     const delta = Math.min(rawDelta, 0.05);
     elapsedRef.current += delta;
@@ -335,15 +363,31 @@ function LollipopRig({ onReady }: { onReady?: () => void }) {
 
 export function LollipopScene({ onReady, onContextLost }: LollipopSceneProps) {
   const cleanupRef = useRef<(() => void) | null>(null);
+  const [inRange, setInRange] = useState(() => lollipopRenderState.inRange);
+  const [tabVisible, setTabVisible] = useState(() =>
+    typeof document === 'undefined' ? true : !document.hidden,
+  );
 
   useEffect(() => {
+    const unsub = subscribeLollipopRenderState(() => {
+      setInRange(lollipopRenderState.inRange);
+    });
+    const onVisibilityChange = () => {
+      setTabVisible(!document.hidden);
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
+      unsub();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       cleanupRef.current?.();
     };
   }, []);
 
+  const active = inRange && tabVisible;
+
   return (
     <Canvas
+      frameloop={active ? 'always' : 'demand'}
       dpr={[1, 2]}
       camera={{ position: [0, 0, 7.2], fov: 36, near: 0.1, far: 50 }}
       gl={{
@@ -368,7 +412,7 @@ export function LollipopScene({ onReady, onContextLost }: LollipopSceneProps) {
         };
       }}
     >
-      <LollipopRig onReady={onReady} />
+      <LollipopRig active={active} onReady={onReady} />
     </Canvas>
   );
 }

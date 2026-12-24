@@ -65,7 +65,7 @@ const buildingCount = projects.filter((p) => p.data.status === 'building').lengt
                       {String(index + 1).padStart(2, '0')} // {data.category}
                     </span>
                     <span
-                      class="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-paper"
+                      class="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-paper"
                     >
                       <span
                         class="h-1.5 w-1.5 rounded-full"
@@ -87,7 +87,7 @@ const buildingCount = projects.filter((p) => p.data.status === 'building').lengt
                     </p>
                   </div>
 
-                  <div class="flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-dim">
+                  <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-dim">
                     {data.platforms.map((platform, pIdx) => (
                       <Fragment>
                         {pIdx > 0 && <span aria-hidden="true" class="text-white/20">·</span>}
@@ -110,13 +110,13 @@ const buildingCount = projects.filter((p) => p.data.status === 'building').lengt
                   </div>
 
                   <!-- Store & repo links -->
-                  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.07] pt-4 font-mono text-[10.5px] uppercase tracking-[0.08em] text-dim">
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.07] pt-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
                     {data.links.edge && (
                       <a
                         href={data.links.edge}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1 transition-colors hover:text-paper"
+                        class="inline-flex min-h-[44px] items-center gap-1 transition-colors hover:text-paper"
                       >
                         Edge <span aria-hidden="true">↗</span>
                       </a>
@@ -126,7 +126,7 @@ const buildingCount = projects.filter((p) => p.data.status === 'building').lengt
                         href={data.links.firefox}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1 transition-colors hover:text-paper"
+                        class="inline-flex min-h-[44px] items-center gap-1 transition-colors hover:text-paper"
                       >
                         Firefox <span aria-hidden="true">↗</span>
                       </a>
@@ -136,7 +136,7 @@ const buildingCount = projects.filter((p) => p.data.status === 'building').lengt
                         href={data.links.chrome}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1 transition-colors hover:text-paper"
+                        class="inline-flex min-h-[44px] items-center gap-1 transition-colors hover:text-paper"
                       >
                         Chrome <span aria-hidden="true">↗</span>
                       </a>
@@ -146,7 +146,7 @@ const buildingCount = projects.filter((p) => p.data.status === 'building').lengt
                         href={data.links.gitlab}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1 transition-colors hover:text-paper"
+                        class="inline-flex min-h-[44px] items-center gap-1 transition-colors hover:text-paper"
                       >
                         GitLab <span aria-hidden="true">↗</span>
                       </a>
@@ -198,7 +198,7 @@ const buildingCount = projects.filter((p) => p.data.status === 'building').lengt
         type="button"
         data-copy="hello@lalipoplabs.me"
         data-copy-label="Copied hello@lalipoplabs.me"
-        class="font-mono text-[11px] uppercase tracking-[0.08em] text-dim transition-colors hover:text-paper"
+        class="-mx-2 inline-flex min-h-[44px] items-center rounded-full px-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ash transition-colors hover:text-paper"
       >
         Pitch an idea →
       </button>

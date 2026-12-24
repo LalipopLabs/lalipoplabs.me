@@ -32,12 +32,14 @@ const statusLabel =
       ? 'In Development'
       : 'Archived';
 
-const storeLinks = [
-  data.links.edge ? { label: 'Edge Add-ons', href: data.links.edge } : null,
-  data.links.firefox ? { label: 'Firefox AMO', href: data.links.firefox } : null,
-  data.links.chrome ? { label: 'Chrome Web Store', href: data.links.chrome } : null,
-  data.links.gitlab ? { label: 'GitLab', href: data.links.gitlab } : null,
-].filter((item): item is { label: string; href: string } => Boolean(item));
+const liveStoreActions = [
+  data.links.edge ? { label: 'Install for Microsoft Edge', shortLabel: 'Microsoft Edge', href: data.links.edge } : null,
+  data.links.firefox ? { label: 'Install for Firefox', shortLabel: 'Firefox Add-ons', href: data.links.firefox } : null,
+  data.links.chrome ? { label: 'Install for Chrome', shortLabel: 'Chrome Web Store', href: data.links.chrome } : null,
+].filter((item): item is { label: string; shortLabel: string; href: string } => Boolean(item));
+
+const chromeComingSoon =
+  data.platforms.some((p) => p.toLowerCase() === 'chrome') && !data.links.chrome;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -72,7 +74,7 @@ const jsonLd = {
     <!-- Breadcrumb back link -->
     <a
       href="/projects"
-      class="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-dim transition-colors duration-200 hover:text-paper"
+      class="group -ml-2 inline-flex min-h-[44px] items-center gap-2 rounded-full px-2 font-mono text-[11px] uppercase tracking-[0.1em] text-dim transition-colors duration-200 hover:text-paper"
     >
       <span
         aria-hidden="true"
@@ -89,7 +91,7 @@ const jsonLd = {
         <span class="hud text-dim">{data.category}</span>
         <span aria-hidden="true" class="text-white/20">·</span>
         <span
-          class="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-paper"
+          class="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-paper"
         >
           <span
             class="h-1.5 w-1.5 rounded-full"
@@ -126,25 +128,76 @@ const jsonLd = {
         }
       </div>
 
-      <!-- Action buttons -->
+      <!-- Primary install actions row -->
       <div class="mt-9 flex flex-wrap items-center gap-3">
         {
-          data.links.website && (
-            <CtaButton variant="primary" href={data.links.website} external>
-              <span>Visit site</span>
-              <span aria-hidden="true">↗</span>
-            </CtaButton>
-          )
-        }
-        {
-          storeLinks.map((link) => (
-            <CtaButton variant="secondary" href={link.href} external>
+          liveStoreActions.map((link) => (
+            <CtaButton
+              variant="primary"
+              href={link.href}
+              external
+              class="min-h-[48px] hover:!bg-mist hover:!shadow-[0_0_24px_rgba(130,180,255,0.22)]"
+            >
               <span>{link.label}</span>
-              <span aria-hidden="true" class="text-dim">↗</span>
+              <span aria-hidden="true">↗</span>
             </CtaButton>
           ))
         }
+        {
+          chromeComingSoon && (
+            <span
+              data-chrome-status="coming-soon"
+              aria-label="Chrome Web Store — Coming soon"
+              class="inline-flex min-h-[48px] select-none items-center gap-2 rounded-full border border-dashed border-white/[0.22] bg-white/[0.03] px-5 py-3 text-[13.5px] font-medium text-ash"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-pink-400" aria-hidden="true"></span>
+              <span>Chrome · Coming soon</span>
+            </span>
+          )
+        }
       </div>
+
+      <!-- Quiet secondary links row -->
+      {
+        (data.links.website || data.links.gitlab) && (
+          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+            {data.links.website && (
+              <a
+                href={data.links.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-secondary-link="website"
+                class="group -mx-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 font-mono text-[11.5px] uppercase tracking-[0.08em] text-ash transition-colors duration-200 hover:text-paper"
+              >
+                <span>Visit site</span>
+                <span
+                  aria-hidden="true"
+                  class="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                >
+                  ↗
+                </span>
+              </a>
+            )}
+            {data.links.gitlab && (
+              <a
+                href={data.links.gitlab}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-secondary-link="gitlab"
+                class="group -mx-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 font-mono text-[11.5px] uppercase tracking-[0.08em] text-ash transition-colors duration-200 hover:text-paper"
+              >
+                <span>GitLab</span>
+                <span
+                  aria-hidden="true"
+                  class="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                >
+                  ↗
+                </span>
+              </a>
+            )}
+          </div>
+        )
+      }
     </header>
 
     <!-- Visual Showcase Gallery (1280×800 banners) -->
@@ -180,7 +233,7 @@ const jsonLd = {
                 </div>
                 <figcaption class="flex items-start gap-3 px-1">
                   <span
-                    class="mt-0.5 shrink-0 font-mono text-[10.5px] tabular-nums tracking-[0.08em]"
+                    class="mt-0.5 shrink-0 font-mono text-[11px] tabular-nums tracking-[0.08em]"
                     style={`color: ${data.accent};`}
                   >
                     {String(idx + 1).padStart(2, '0')}
@@ -213,7 +266,7 @@ const jsonLd = {
             {data.highlights.map((item, idx) => (
               <article class="flex flex-col gap-3 bg-obsidian-900 p-6 min-[900px]:p-7">
                 <span
-                  class="font-mono text-[10.5px] tabular-nums uppercase tracking-[0.1em]"
+                  class="font-mono text-[11px] tabular-nums uppercase tracking-[0.1em]"
                   style={`color: ${data.accent};`}
                 >
                   {String(idx + 1).padStart(2, '0')}
@@ -267,7 +320,7 @@ const jsonLd = {
         nextProject ? (
           <a
             href={`/projects/${nextProject.id}`}
-            class="group inline-flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.08em] text-ash transition-colors hover:text-paper"
+            class="group -mx-2 inline-flex min-h-[44px] items-center gap-2 rounded-full px-2 font-mono text-[11.5px] uppercase tracking-[0.08em] text-ash transition-colors hover:text-paper"
           >
             <span>Next: {nextProject.data.title}</span>
             <span
