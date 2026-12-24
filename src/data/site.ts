@@ -2,7 +2,7 @@ export const SITE = {
   name: 'LalipopLabs',
   email: 'hello@lalipoplabs.me',
   domain: 'https://lalipoplabs.me',
-  gitlabUrl: 'https://gitlab.com/lalipoplabs-group',
+  githubUrl: 'https://github.com/LalipopLabs',
   copyright: '© 2026 LalipopLabs. All rights reserved.',
 } as const;
 
@@ -10,7 +10,7 @@ export const NAV = {
   links: [
     { label: 'Projects', href: '/projects', external: false },
     { label: 'About', href: '/about', external: false },
-    { label: 'GitLab', href: SITE.gitlabUrl, external: true },
+    { label: 'GitHub', href: SITE.githubUrl, external: true },
   ],
 } as const;
 
@@ -126,7 +126,7 @@ export const FOOTER_LINKS = {
         { label: 'Rules', href: '/#rules', external: false },
         { label: 'Contact', href: '/#contact', external: false },
         { label: 'About', href: '/about', external: false },
-        { label: 'GitLab', href: SITE.gitlabUrl, external: true },
+        { label: 'GitHub', href: SITE.githubUrl, external: true },
       ],
     },
   ] satisfies FooterColumn[],

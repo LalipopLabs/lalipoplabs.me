@@ -33,7 +33,7 @@ const projects = defineCollection({
       firefox: z.string().url().optional(),
       edge: z.string().url().optional(),
       chrome: z.string().url().optional(),
-      gitlab: z.string().url().optional(),
+      github: z.string().url().optional(),
     }),
     techStack: z.array(z.string()).min(1),
   }),

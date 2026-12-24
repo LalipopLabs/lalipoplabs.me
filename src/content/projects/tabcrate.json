@@ -62,7 +62,7 @@
     "website": "https://tabcrate.lalipoplabs.me",
     "firefox": "https://addons.mozilla.org/en-US/firefox/addon/tabcrate/",
     "edge": "https://microsoftedge.microsoft.com/addons/detail/nlchbbohbcelafflaipndehmcpgmcadk",
-    "gitlab": "https://gitlab.com/lalipoplabs-group/tabcrate"
+    "github": "https://github.com/LalipopLabs/TabCrate"
   },
   "techStack": [
     "Manifest V3",

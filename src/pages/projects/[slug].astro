@@ -55,7 +55,7 @@ const jsonLd = {
     name: 'LalipopLabs',
     url: 'https://lalipoplabs.me',
   },
-  sameAs: data.links.gitlab ? [data.links.gitlab] : undefined,
+  sameAs: data.links.github ? [data.links.github] : undefined,
 };
 ---
 
@@ -159,7 +159,7 @@ const jsonLd = {
 
       <!-- Quiet secondary links row -->
       {
-        (data.links.website || data.links.gitlab) && (
+        (data.links.website || data.links.github) && (
           <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             {data.links.website && (
               <a
@@ -178,15 +178,15 @@ const jsonLd = {
                 </span>
               </a>
             )}
-            {data.links.gitlab && (
+            {data.links.github && (
               <a
-                href={data.links.gitlab}
+                href={data.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-secondary-link="gitlab"
+                data-secondary-link="github"
                 class="group -mx-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 font-mono text-[11.5px] uppercase tracking-[0.08em] text-ash transition-colors duration-200 hover:text-paper"
               >
-                <span>GitLab</span>
+                <span>GitHub</span>
                 <span
                   aria-hidden="true"
                   class="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
